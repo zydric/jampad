@@ -1,114 +1,101 @@
 /**
- * Registration Form Handler
- * Uses modular FormValidator and PasswordStrength components
+ * Registration Form Handler (JamPad Dark-Studio)
+ * Supports the 2-card tactile role toggle synced with #role input
  */
-
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('Registration form initializing...');
-    
-    // Get all the required elements
-    const roleSelect = document.getElementById('role');
+    const roleInput = document.getElementById('role');
+    const roleButtons = document.querySelectorAll('[data-role-option]');
     const instrumentsField = document.getElementById('instruments-field');
     const genresField = document.getElementById('genres-field');
+    const genresHelperText = document.getElementById('genres-helper-text');
     const usernameField = document.getElementById('username');
     const emailField = document.getElementById('email');
     const password1Field = document.getElementById('password1');
     const password2Field = document.getElementById('password2');
-    
-    // Function to toggle musician/band fields
-    function toggleMusicianFields() {
-        if (!roleSelect || !instrumentsField || !genresField) {
-            console.error('Required elements not found for toggleMusicianFields');
-            return;
-        }
-        
-        const genresHelperText = document.getElementById('genres-helper-text');
-        
-        if (roleSelect.value === 'musician') {
-            // Show both instruments and genres for musicians
+
+    function syncRoleUI(role) {
+        if (roleInput) roleInput.value = role;
+
+        roleButtons.forEach(function(btn) {
+            const isSelected = btn.dataset.roleOption === role;
+            btn.classList.toggle('is-selected', isSelected);
+            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
+
+        if (!instrumentsField || !genresField) return;
+
+        if (role === 'musician') {
             instrumentsField.classList.remove('hidden');
             genresField.classList.remove('hidden');
             if (genresHelperText) {
-                genresHelperText.textContent = 'Select your preferred musical genres';
+                genresHelperText.textContent = 'Select the genres you play';
             }
-        } else if (roleSelect.value === 'band') {
-            // Show only genres for bands (no instruments)
+        } else if (role === 'band') {
             instrumentsField.classList.add('hidden');
             genresField.classList.remove('hidden');
             if (genresHelperText) {
-                genresHelperText.textContent = 'Select your band\'s musical genres';
+                genresHelperText.textContent = "Select your band's musical genres";
             }
-            
-            // Clear instrument selections when switching to band
-            const instrumentCheckboxes = instrumentsField.querySelectorAll('input[type="checkbox"]');
-            instrumentCheckboxes.forEach(cb => cb.checked = false);
+            instrumentsField.querySelectorAll('input[type="checkbox"]').forEach(function(cb) {
+                cb.checked = false;
+                cb.closest('label')?.classList.remove('is-selected');
+            });
         } else {
-            // Hide both for no selection
             instrumentsField.classList.add('hidden');
             genresField.classList.add('hidden');
         }
     }
-    
-    // Set up role selection handler
-    if (roleSelect) {
-        roleSelect.addEventListener('change', toggleMusicianFields);
-        
-        // Show fields on page load based on current role value
-        if (roleSelect.value) {
-            toggleMusicianFields();
-        }
+
+    roleButtons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            syncRoleUI(btn.dataset.roleOption);
+        });
+    });
+
+    // Initialize role state from server-rendered value (or default empty)
+    if (roleInput && roleInput.value) {
+        syncRoleUI(roleInput.value);
     }
-    
-    // Set up password strength (if PasswordStrength is available)
+
+    // Sync pill checkbox visual states
+    document.querySelectorAll('.studio-pill-option input[type="checkbox"]').forEach(function(cb) {
+        const label = cb.closest('label');
+        if (cb.checked) label.classList.add('is-selected');
+        cb.addEventListener('change', function() {
+            label.classList.toggle('is-selected', cb.checked);
+        });
+    });
+
     if (password1Field && window.PasswordStrength) {
         new PasswordStrength('password1', 'password-strength');
     }
-    
-    // Set up form validation (if FormValidator is available)
+
     if (window.FormValidator) {
-        // Username validation
         if (usernameField) {
             usernameField.addEventListener('input', function() {
-                const isValid = FormValidator.validateUsername(this.value);
-                FormValidator.updateFieldValidation(this, isValid);
+                FormValidator.updateFieldValidation(this, FormValidator.validateUsername(this.value));
             });
         }
-        
-        // Email validation
         if (emailField) {
             emailField.addEventListener('input', function() {
-                const isValid = FormValidator.validateEmail(this.value);
-                FormValidator.updateFieldValidation(this, isValid);
+                FormValidator.updateFieldValidation(this, FormValidator.validateEmail(this.value));
             });
         }
-        
-        // Password validation
         if (password1Field) {
             password1Field.addEventListener('input', function() {
-                const isValid = FormValidator.validatePassword(this.value);
-                FormValidator.updateFieldValidation(this, isValid);
-                
-                // Also check password confirmation if it has a value
+                FormValidator.updateFieldValidation(this, FormValidator.validatePassword(this.value));
                 if (password2Field && password2Field.value) {
-                    const passwordsMatch = this.value === password2Field.value;
-                    FormValidator.updateFieldValidation(password2Field, passwordsMatch);
+                    FormValidator.updateFieldValidation(password2Field, this.value === password2Field.value);
                 }
             });
         }
-        
-        // Password confirmation validation
         if (password2Field) {
             password2Field.addEventListener('input', function() {
-                const passwordsMatch = this.value === password1Field.value;
-                FormValidator.updateFieldValidation(this, passwordsMatch);
+                FormValidator.updateFieldValidation(this, this.value === password1Field.value);
             });
         }
-        
-        // Handle Django template errors (scroll to first error)
         if (window.hasFieldErrors) {
             FormValidator.scrollToFirstError();
         }
     }
-    
-    console.log('Registration form initialization complete');
 });

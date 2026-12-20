@@ -1,5 +1,5 @@
 {
-  "name": "csit327-g1-harmonix",
+  "name": "jampad",
   "version": "1.0.0",
   "description": "A web platform designed to connect musicians and bands with opportunities, enabling collaboration, networking, and community building.",
   "main": "tailwind.config.js",
@@ -9,15 +9,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zydric/CSIT327-G1-Harmonix.git"
+    "url": "git+https://github.com/zydric/jampad.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/zydric/CSIT327-G1-Harmonix/issues"
+    "url": "https://github.com/zydric/jampad/issues"
   },
-  "homepage": "https://github.com/zydric/CSIT327-G1-Harmonix#readme",
+  "homepage": "https://github.com/zydric/jampad#readme",
   "devDependencies": {
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.6",

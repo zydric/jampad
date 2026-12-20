@@ -20,12 +20,12 @@ class PasswordResetRequestForm(forms.Form):
         label='Email Address',
         max_length=254,
         widget=forms.EmailInput(attrs={
-            'class': 'appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
-            'placeholder': 'Enter your email address',
+            'class': 'studio-input',
+            'placeholder': 'you@example.com',
             'autocomplete': 'email',
         })
     )
-    
+
     def clean_email(self):
         """Validate email format"""
         email = self.cleaned_data.get('email')
@@ -39,22 +39,22 @@ class PasswordResetRequestForm(forms.Form):
 class SetPasswordForm(DjangoSetPasswordForm):
     """
     Form for setting a new password.
-    Extends Django's SetPasswordForm with custom styling.
+    Extends Django's SetPasswordForm with JamPad studio styling.
     """
     new_password1 = forms.CharField(
         label='New Password',
         widget=forms.PasswordInput(attrs={
-            'class': 'appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
+            'class': 'studio-input',
             'placeholder': 'Enter new password',
             'autocomplete': 'new-password',
         }),
         strip=False,
     )
-    
+
     new_password2 = forms.CharField(
         label='Confirm New Password',
         widget=forms.PasswordInput(attrs={
-            'class': 'appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm',
+            'class': 'studio-input',
             'placeholder': 'Confirm new password',
             'autocomplete': 'new-password',
         }),

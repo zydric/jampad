@@ -1,311 +1,257 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Listings - Harmonix{% endblock %}
+{% block title %}{% if is_musician %}Open Gigs{% else %}My Listings{% endif %} — JamPad{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Messages -->
-    {% if messages %}
-        <div class="mb-6 space-y-3">
-            {% for message in messages %}
-                <div class="{% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-800{% elif message.tags == 'success' %}bg-green-50 border border-green-200 text-green-800{% elif message.tags == 'warning' %}bg-yellow-50 border border-yellow-200 text-yellow-800{% else %}bg-blue-50 border border-blue-200 text-blue-800{% endif %} px-4 py-3 rounded-lg">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
+<div class="max-w-[960px] mx-auto px-4 sm:px-6">
+    {% include 'components/messages.html' %}
 
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            
-            <!-- Left Sidebar -->
-            <div class="lg:col-span-1">
-                <!-- User Welcome Card -->
-                <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-                    <h2 class="text-lg font-semibold text-gray-900 mb-1">Welcome back!</h2>
-                    <p class="text-[#4F2FC0] font-medium">@{{ user.username }}</p>
-                    
-                    {% if user.instruments or user.location %}
-                    <div class="mt-4 space-y-2">
-                        {% if user.instruments %}
-                        <div class="flex flex-wrap gap-1">
-                            {% for instrument in user.instruments_list %}
-                            <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{{ instrument }}</span>
-                            {% endfor %}
-                        </div>
-                        {% endif %}
-                        
-                        {% if user.location %}
-                        <p class="text-sm text-gray-600">{{ user.location }}</p>
-                        {% endif %}
-                    </div>
-                    {% endif %}
-                </div>
-
+    <!-- Top Greeting & Action Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+        <div>
+            <p class="text-xs font-medium text-[#7A7F8C] mb-1.5 tabular-nums">
                 {% if is_musician %}
-                <!-- Filters Card (Only for Musicians) -->
-                <div class="bg-white rounded-lg shadow-sm p-6">
-                    <div class="flex items-center mb-4">
-                        <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.207A1 1 0 013 6.5V4z"></path>
-                        </svg>
-                        <h3 class="font-semibold text-gray-900">Filters</h3>
-                    </div>
-                    
-                    <form method="GET" action="{% url 'listings:feed' %}" class="space-y-4" id="filterForm">
-                        <!-- Search -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
-                            <input type="text" name="search" value="{{ current_filters.search }}" 
-                                   placeholder="Search listings..." 
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#4F2FC0] focus:border-transparent">
-                        </div>
+                    @{{ user.username }}
+                    {% if user.location %} · {{ user.location }}{% endif %}
+                    {% if user.instruments_list %} · {{ user.instruments_list|join:", " }}{% endif %}
+                {% else %}
+                    Band Admin · {{ listings_count }} listing{{ listings_count|pluralize }}
+                {% endif %}
+            </p>
+            <h1 class="text-[1.75rem] font-semibold leading-tight text-[#F4F4F6]">
+                {% if is_musician %}Open Gigs{% else %}My Listings{% endif %}
+            </h1>
+        </div>
 
-                        <!-- Genre Filter -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Genre</label>
-                            <div class="relative">
-                                <select name="genre" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#4F2FC0] focus:border-transparent appearance-none bg-white pr-8">
-                                    <option value="">All genres</option>
-                                    {% for key, display in filter_options.genres %}
-                                    <option value="{{ key }}" {% if current_filters.genre == key %}selected{% endif %}>{{ display }}</option>
-                                    {% endfor %}
-                                </select>
-                                <!-- Custom dropdown arrow -->
-                                <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                                    <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                    </svg>
-                                </div>
-                            </div>
-                        </div>
+        {% if is_band_admin %}
+            <a href="{% url 'listings:create' %}" class="studio-btn-primary self-start sm:self-auto">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Post a Gig
+            </a>
+        {% else %}
+            <p class="text-xs text-[#7A7F8C] tabular-nums">
+                {{ listings_count }} active gig{{ listings_count|pluralize }}
+            </p>
+        {% endif %}
+    </div>
 
-                        <!-- Instrument Filter -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Instrument</label>
-                            <div class="relative">
-                                <select name="instrument" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#4F2FC0] focus:border-transparent appearance-none bg-white pr-8">
-                                    <option value="">All instruments</option>
-                                    {% for key, display in filter_options.instruments %}
-                                    <option value="{{ key }}" {% if current_filters.instrument == key %}selected{% endif %}>{{ display }}</option>
-                                    {% endfor %}
-                                </select>
-                                <!-- Custom dropdown arrow -->
-                                <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                                    <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                    </svg>
-                                </div>
-                            </div>
-                        </div>
+    {% if is_musician %}
+    <!-- Inline Smoked Studio Filter Bar -->
+    <form method="GET" action="{% url 'listings:feed' %}" id="filterForm"
+          class="studio-card !rounded-2xl p-3 sm:p-3.5 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+            <!-- Search Input -->
+            <div class="sm:col-span-5 relative">
+                <svg class="w-4 h-4 text-[#7A7F8C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="text"
+                       name="search"
+                       value="{{ current_filters.search }}"
+                       placeholder="Search gigs, bands, or styles..."
+                       aria-label="Search gigs"
+                       class="studio-input !pl-10 !py-2">
+            </div>
 
-                        <!-- Filter Buttons -->
-                        <div class="space-y-2">
-                            <button type="submit" class="w-full px-4 py-2 bg-[#4F2FC0] text-white rounded-md text-sm font-medium hover:bg-[#3f24a0] transition-colors">
-                                Apply Filters
-                            </button>
-                            <a href="{% url 'listings:feed' %}" class="block w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm font-medium text-center hover:bg-gray-200 transition-colors">
-                                Clear Filters
-                            </a>
-                        </div>
-                    </form>
-                </div>
+            <!-- Genre Select -->
+            <div class="sm:col-span-3 relative">
+                <select name="genre" aria-label="Filter by genre" class="studio-select appearance-none !py-2">
+                    <option value="">All genres</option>
+                    {% for key, display in filter_options.genres %}
+                        <option value="{{ key }}" {% if current_filters.genre == key %}selected{% endif %}>{{ display }}</option>
+                    {% endfor %}
+                </select>
+                <svg class="w-4 h-4 text-[#7A7F8C] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+
+            <!-- Instrument Select -->
+            <div class="sm:col-span-3 relative">
+                <select name="instrument" aria-label="Filter by instrument" class="studio-select appearance-none !py-2">
+                    <option value="">All instruments</option>
+                    {% for key, display in filter_options.instruments %}
+                        <option value="{{ key }}" {% if current_filters.instrument == key %}selected{% endif %}>{{ display }}</option>
+                    {% endfor %}
+                </select>
+                <svg class="w-4 h-4 text-[#7A7F8C] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </div>
+
+            <!-- Submit -->
+            <div class="sm:col-span-1 flex justify-end">
+                <button type="submit" class="studio-btn-primary w-full !py-2 !px-3.5 !rounded-[10px] !text-xs">
+                    Filter
+                </button>
+            </div>
+        </div>
+
+        {% if current_filters.search or current_filters.genre or current_filters.instrument %}
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-white/[0.06]">
+            <div class="flex flex-wrap items-center gap-1.5">
+                {% if current_filters.search %}
+                    <span class="studio-chip studio-chip-accent">Search: "{{ current_filters.search }}"</span>
+                {% endif %}
+                {% if current_filters.genre %}
+                    <span class="studio-chip studio-chip-accent">Genre: {{ current_filters.genre|title }}</span>
+                {% endif %}
+                {% if current_filters.instrument %}
+                    <span class="studio-chip studio-chip-accent">Instrument: {{ current_filters.instrument|title }}</span>
                 {% endif %}
             </div>
+            <a href="{% url 'listings:feed' %}"
+               class="text-xs font-medium text-[#A6AAB4] hover:text-[#F4F4F6] transition-colors">
+                Clear filters
+            </a>
+        </div>
+        {% endif %}
+    </form>
+    {% endif %}
 
-            <!-- Main Content Area -->
-            <div class="lg:col-span-3">
-                <!-- Header -->
-                <div class="mb-6">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <h1 class="text-3xl font-bold text-gray-900 mb-2">
-                                {% if is_musician %}
-                                    Find Your Next Gig
-                                {% else %}
-                                    My Listings
-                                {% endif %}
-                            </h1>
-                            <p class="text-gray-600">
-                                {% if is_musician %}
-                                    Showing {{ listings_count }} opportunities
-                                {% else %}
-                                    You have {{ listings_count }} active listing{{ listings_count|pluralize }}
-                                {% endif %}
-                            </p>
-                        </div>
-                        
-                        {% if is_band_admin %}
-                        <!-- Create Listing Button for Band Admins -->
-                        <a href="{% url 'listings:create' %}" 
-                           class="px-6 py-2 bg-[#4F2FC0] text-white rounded-lg font-medium hover:bg-[#3f24a0] transition-colors flex items-center">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                            </svg>
-                            Create Listing
+    <!-- Listings Feed -->
+    <div class="space-y-3.5">
+        {% for listing in listings %}
+        <article class="group studio-card-feed studio-card-interactive p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+                        <a href="{% url 'listings:detail' pk=listing.pk %}"
+                           class="text-lg font-semibold text-[#F4F4F6] group-hover:text-[#F5A524] transition-colors break-words">
+                            {{ listing.title }}
                         </a>
+                        {% if not listing.is_active %}
+                            <span class="status-pill status-pill-inactive">Inactive</span>
                         {% endif %}
+                    </div>
+
+                    <p class="text-sm font-medium text-[#A6AAB4] mb-2.5">{{ listing.band_name }}</p>
+
+                    <p class="text-sm text-[#A6AAB4] leading-relaxed mb-4 max-w-[68ch] break-words">
+                        {{ listing.description|truncatewords:30 }}
+                    </p>
+
+                    <!-- Chips: Instruments + Genres -->
+                    <div class="flex flex-wrap items-center gap-1.5 mb-4">
+                        {% for instrument in listing.instruments_list %}
+                            <span class="studio-chip studio-chip-accent">{{ instrument }}</span>
+                        {% endfor %}
+                        {% for genre in listing.genres_list %}
+                            <span class="studio-chip">{{ genre }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Quiet Tabular Metadata -->
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#7A7F8C] tabular-nums">
+                        <span>{{ listing.posted_date_display }}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{{ listing.application_count }} applicant{{ listing.application_count|pluralize }}</span>
                     </div>
                 </div>
 
-                <!-- Listings Feed -->
-                <div class="space-y-6">
-                    {% for listing in listings %}
-                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer overflow-hidden min-w-0" 
-                         onclick="window.location.href='{% url 'listings:detail' pk=listing.pk %}'">
-                        <!-- Listing Header -->
-                        <div class="flex justify-between items-start mb-4 min-w-0">
-                            <div class="flex-1 min-w-0">
-                                <h3 class="text-xl font-bold text-gray-900 mb-1 hover:text-[#4F2FC0] transition-colors break-words">
-                                    {{ listing.title }}
-                                </h3>
-                                <div class="flex items-center space-x-4 text-sm text-gray-600">
-                                    <span class="font-medium text-[#4F2FC0]">{{ listing.band_name }}</span>
-                                    <div class="flex space-x-2">
-                                        {% for genre in listing.genres_list %}
-                                        <span class="px-2 py-1 bg-purple-100 text-[#4F2FC0] rounded-full text-xs font-medium">{{ genre }}</span>
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            {% if is_musician %}
-                            <button onclick="event.stopPropagation(); window.location.href='{% url 'listings:detail' pk=listing.pk %}'" 
-                                    class="px-6 py-2 bg-[#4F2FC0] text-white rounded-lg font-medium hover:bg-[#3f24a0] transition-colors whitespace-nowrap">
-                                View Details
-                            </button>
-                            {% elif is_band_admin %}
-                            <button onclick="event.stopPropagation(); window.location.href='{% url 'listings:edit' pk=listing.pk %}'" 
-                                    class="px-6 py-2 text-white rounded-lg font-medium hover:opacity-90 transition whitespace-nowrap flex items-center gap-2" style="background-color: var(--primary-color);">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
-                                    <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" />
-                                </svg>
+                <!-- Right Actions -->
+                <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-2.5 flex-shrink-0 pt-3 sm:pt-0 border-t sm:border-t-0 border-white/[0.06]">
+                    {% if is_musician %}
+                        <a href="{% url 'listings:detail' pk=listing.pk %}"
+                           class="studio-btn-secondary !py-2 !px-4 !text-xs">
+                            View Gig
+                            <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                            </svg>
+                        </a>
+                    {% elif is_band_admin %}
+                        <div class="flex items-center gap-2">
+                            <a href="{% url 'listings:detail' pk=listing.pk %}"
+                               class="studio-btn-secondary !py-1.5 !px-3.5 !text-xs">
+                                View
+                            </a>
+                            <a href="{% url 'listings:edit' pk=listing.pk %}"
+                               class="studio-btn-ghost !py-1.5 !px-3 !text-xs">
                                 Edit
-                            </button>
-                            {% endif %}
+                            </a>
                         </div>
-
-                        <!-- Description -->
-                        <p class="text-gray-700 mb-4 break-words" style="word-break: break-word; overflow-wrap: anywhere;">{{ listing.description|truncatewords:30 }}</p>
-
-                        <!-- Metadata -->
-                        <div class="flex items-center space-x-6 text-sm text-gray-500">
-                            <!-- Posted Date -->
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                </svg>
-                                {{ listing.posted_date_display }}
-                            </div>
-
-                            <!-- Instruments Needed -->
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
-                                </svg>
-                                {% for instrument in listing.instruments_list %}
-                                    {{ instrument }}{% if not forloop.last %}, {% endif %}
-                                {% endfor %}
-                            </div>
-
-                            <!-- Application Count -->
-                            <div class="flex items-center">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                                </svg>
-                                {{ listing.application_count }} application{{ listing.application_count|pluralize }}
-                            </div>
-
-                            {% if not listing.is_active %}
-                            <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">
-                                Inactive
-                            </span>
-                            {% endif %}
-                        </div>
-
-                        <!-- Recent Applications (Only shown for band admin's own listings) -->
-                        {% if is_band_admin and listing.band_admin == user %}
-                        {% with applications=listing.applications.all|slice:":3" %}
-                        {% if applications %}
-                        <div class="mt-6 pt-6 border-t border-gray-200">
-                            <h4 class="font-semibold text-base mb-4 text-gray-800">Recent Applications</h4>
-                            <div class="space-y-3">
-                                {% for application in applications %}
-                                <div class="flex items-center justify-between px-3 py-3 bg-gray-50 rounded-lg border border-gray-200" onclick="event.stopPropagation();">
-                                    <div class="flex-1">
-                                        <p class="font-medium text-gray-900 text-sm">{{ application.musician.username }}</p>
-                                        <p class="text-xs text-gray-600 mt-1">{{ application.message|truncatewords:15 }}</p>
-                                        <p class="text-xs text-gray-500 mt-1">Applied {{ application.created_at|date:"M d, Y" }}</p>
-                                    </div>
-                                    <span class="px-3 py-1 text-xs font-medium rounded-full 
-                                        {% if application.status == 'accepted' %}bg-green-100 text-green-700
-                                        {% elif application.status == 'rejected' %}bg-red-100 text-red-700
-                                        {% else %}bg-gray-100 text-gray-700{% endif %}">
-                                        {{ application.status }}
-                                    </span>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                        {% endif %}
-                        {% endwith %}
-                        {% endif %}
-                    </div>
-                    {% empty %}
-                    <!-- Empty State -->
-                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-                        <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
-                        </svg>
-                        <h3 class="text-lg font-medium text-gray-900 mb-2">
-                            {% if is_musician %}
-                                No opportunities found
-                            {% else %}
-                                No listings yet
-                            {% endif %}
-                        </h3>
-                        <p class="text-gray-500">
-                            {% if is_musician %}
-                                Try adjusting your filters or check back later for new opportunities.
-                            {% else %}
-                                Create your first listing to start finding musicians for your band.
-                            {% endif %}
-                        </p>
-                    </div>
-                    {% endfor %}
+                    {% endif %}
                 </div>
             </div>
+
+            {% if is_band_admin and listing.band_admin == user %}
+                {% with recent_apps=listing.applications.all|slice:":3" %}
+                    {% if recent_apps %}
+                    <div class="mt-5 pt-4 border-t border-white/[0.08]">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <p class="text-xs font-medium text-[#7A7F8C]">Recent applicants</p>
+                            <a href="{% url 'listings:detail' pk=listing.pk %}"
+                               class="text-xs font-medium text-[#A6AAB4] hover:text-[#F5A524] transition-colors">
+                                Review all →
+                            </a>
+                        </div>
+                        <div class="divide-y divide-white/[0.06]">
+                            {% for application in recent_apps %}
+                            <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2">
+                                        <a href="{% url 'accounts:view_profile' username=application.musician.username %}"
+                                           class="text-sm font-medium text-[#F4F4F6] hover:text-[#F5A524] transition-colors truncate">
+                                            @{{ application.musician.username }}
+                                        </a>
+                                        <span class="text-xs text-[#7A7F8C] tabular-nums">{{ application.created_at|date:"M d, Y" }}</span>
+                                    </div>
+                                    {% if application.message %}
+                                        <p class="text-xs text-[#A6AAB4] truncate mt-0.5">{{ application.message }}</p>
+                                    {% endif %}
+                                </div>
+                                <span class="status-pill {% if application.status == 'accepted' %}status-pill-accepted{% elif application.status == 'rejected' %}status-pill-rejected{% else %}status-pill-pending{% endif %}">
+                                    {{ application.get_status_display }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endwith %}
+            {% endif %}
+        </article>
+        {% empty %}
+        <!-- Empty State -->
+        <div class="studio-card p-12 text-center">
+            <img src="{% static 'brand/jampad-mark-mono.svg' %}" alt="" width="40" height="40"
+                 class="w-10 h-10 mx-auto mb-4 text-[#7A7F8C] opacity-60">
+            {% if is_musician %}
+                {% if current_filters.search or current_filters.genre or current_filters.instrument %}
+                    <h2 class="text-base font-semibold text-[#F4F4F6] mb-1.5">No gigs match those filters</h2>
+                    <p class="text-sm text-[#7A7F8C] mb-5">Try widening your search or resetting your instrument and genre filters.</p>
+                    <a href="{% url 'listings:feed' %}" class="studio-btn-secondary">Reset filters</a>
+                {% else %}
+                    <h2 class="text-base font-semibold text-[#F4F4F6] mb-1.5">No open gigs right now</h2>
+                    <p class="text-sm text-[#7A7F8C]">Check back soon as bands post new open chairs and rehearsal calls.</p>
+                {% endif %}
+            {% else %}
+                <h2 class="text-base font-semibold text-[#F4F4F6] mb-1.5">No listings posted yet</h2>
+                <p class="text-sm text-[#7A7F8C] mb-5">Post your first open chair so musicians can find your band and audition.</p>
+                <a href="{% url 'listings:create' %}" class="studio-btn-primary">Post your first gig</a>
+            {% endif %}
         </div>
+        {% endfor %}
     </div>
 </div>
-
-<script>
-// Add visual feedback for filtering
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('filterForm');
-    const selects = form.querySelectorAll('select');
-    
-    selects.forEach(select => {
-        select.addEventListener('change', function() {
-            // Add loading state visual feedback
-            this.style.opacity = '0.7';
-            setTimeout(() => {
-                this.style.opacity = '1';
-            }, 200);
-        });
-    });
-
-    // Add loading state for Apply Filters button
-    const applyButton = form.querySelector('button[type="submit"]');
-    applyButton.addEventListener('click', function() {
-        this.disabled = true;
-        this.innerHTML = 'Applying...';
-        form.submit();
-    });
-});
-</script>
 {% endblock %}
 
 {% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('filterForm');
+    if (!form) return;
+    form.querySelectorAll('select').forEach(function(select) {
+        select.addEventListener('change', function() {
+            form.submit();
+        });
+    });
+});
+</script>
 {% endblock %}

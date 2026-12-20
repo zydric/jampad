@@ -2,4 +2,608 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Add your project's global styles below */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-canvas: #0C0D10;
+  --bg-canvas-end: #0F1115;
+  --bg-surface: #14161A;
+  --bg-surface-elevated: #1A1D23;
+  --bg-well: #0F1115;
+
+  /* Smoked Liquid Glass */
+  --glass-bg: rgba(20, 22, 26, 0.78);
+  --glass-bg-strong: rgba(24, 27, 32, 0.92);
+
+  /* Ink Hierarchy (WCAG AA/AAA verified on #14161A & #0C0D10) */
+  --text-primary: #F4F4F6;
+  --text-secondary: #A6AAB4;
+  --text-muted: #7A7F8C;
+
+  /* Structural Borders & Specular Lip */
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --specular-lip: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* Studio Amber Accent */
+  --accent: #F5A524;
+  --accent-hover: #E59414;
+  --accent-ink: #0C0D10;
+  --accent-soft: rgba(245, 165, 36, 0.12);
+  --accent-border: rgba(245, 165, 36, 0.42);
+
+  /* Semantic Status Ramp */
+  --status-accepted-dot: #34D399;
+  --status-accepted-bg: rgba(52, 211, 153, 0.12);
+  --status-accepted-ink: #6EE7B7;
+  --status-accepted-border: rgba(52, 211, 153, 0.24);
+
+  --status-pending-dot: #F5A524;
+  --status-pending-bg: rgba(245, 165, 36, 0.12);
+  --status-pending-ink: #FCD34D;
+  --status-pending-border: rgba(245, 165, 36, 0.26);
+
+  --status-rejected-dot: #F87171;
+  --status-rejected-bg: rgba(248, 113, 113, 0.12);
+  --status-rejected-ink: #FCA5A5;
+  --status-rejected-border: rgba(248, 113, 113, 0.24);
+
+  /* Motion */
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    background-image: linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-end) 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Subtle top warm tungsten stage-lamp falloff (mirrors Sudsy 5.5% ambient wash) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 460px;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(
+      ellipse 70% 100% at 50% -20%,
+      rgba(245, 165, 36, 0.055) 0%,
+      rgba(245, 165, 36, 0.018) 45%,
+      transparent 78%
+    );
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--text-primary);
+  }
+
+  ::selection {
+    background: rgba(245, 165, 36, 0.28);
+    color: #FFFFFF;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Primary Structural Panels */
+  .studio-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 20px;
+    box-shadow: var(--specular-lip), 0 12px 32px -16px rgba(0, 0, 0, 0.55);
+  }
+
+  .studio-card-feed {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    box-shadow: var(--specular-lip);
+    transition:
+      transform 180ms var(--ease-studio),
+      border-color 180ms var(--ease-studio),
+      background-color 180ms var(--ease-studio);
+  }
+
+  .studio-card-interactive:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+    background-color: #171A20;
+  }
+
+  .studio-well {
+    background-color: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+  }
+
+  /* Smoked Liquid Glass Floating Dock */
+  .smoked-glass {
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 14px 36px -14px rgba(0, 0, 0, 0.72);
+  }
+
+  .smoked-glass-strong {
+    background-color: var(--glass-bg-strong);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 24px 60px -16px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Emblem Glow */
+  .emblem-glow {
+    box-shadow: 0 10px 28px -8px rgba(245, 165, 36, 0.32);
+    border-radius: 14px;
+  }
+
+  /* Tactile Pressable Physics */
+  .pressable {
+    transition:
+      transform 140ms var(--ease-studio),
+      background-color 160ms var(--ease-studio),
+      border-color 160ms var(--ease-studio),
+      color 160ms var(--ease-studio),
+      opacity 160ms var(--ease-studio);
+  }
+
+  .pressable:active {
+    transform: scale(0.97);
+  }
+
+  /* Buttons */
+  .studio-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition:
+      transform 140ms var(--ease-studio),
+      background-color 160ms var(--ease-studio),
+      box-shadow 160ms var(--ease-studio);
+  }
+
+  .studio-btn-primary:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .studio-btn-primary:active {
+    transform: scale(0.97);
+  }
+
+  .studio-btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .studio-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 999px;
+    background-color: var(--bg-surface-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-hairline);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--specular-lip);
+    transition:
+      transform 140ms var(--ease-studio),
+      background-color 160ms var(--ease-studio),
+      border-color 160ms var(--ease-studio);
+  }
+
+  .studio-btn-secondary:hover {
+    background-color: #22262F;
+    border-color: var(--border-strong);
+  }
+
+  .studio-btn-secondary:active {
+    transform: scale(0.97);
+  }
+
+  .studio-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 10px;
+    background-color: transparent;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease-studio),
+      color 150ms var(--ease-studio);
+  }
+
+  .studio-btn-ghost:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+  }
+
+  .studio-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    background-color: var(--status-rejected-bg);
+    color: var(--status-rejected-ink);
+    border: 1px solid var(--status-rejected-border);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 140ms var(--ease-studio),
+      background-color 160ms var(--ease-studio),
+      border-color 160ms var(--ease-studio);
+  }
+
+  .studio-btn-danger:hover {
+    background-color: rgba(248, 113, 113, 0.20);
+    border-color: rgba(248, 113, 113, 0.42);
+  }
+
+  .studio-btn-danger:active {
+    transform: scale(0.97);
+  }
+
+  .studio-btn-accept {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    background-color: var(--status-accepted-bg);
+    color: var(--status-accepted-ink);
+    border: 1px solid var(--status-accepted-border);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 140ms var(--ease-studio),
+      background-color 160ms var(--ease-studio),
+      border-color 160ms var(--ease-studio);
+  }
+
+  .studio-btn-accept:hover {
+    background-color: rgba(52, 211, 153, 0.20);
+    border-color: rgba(52, 211, 153, 0.45);
+  }
+
+  .studio-btn-accept:active {
+    transform: scale(0.97);
+  }
+
+  /* Form Controls */
+  .studio-label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.45rem;
+  }
+
+  .studio-input,
+  .studio-select,
+  .studio-textarea {
+    width: 100%;
+    background-color: var(--bg-well);
+    color: var(--text-primary);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    padding: 0.65rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    transition:
+      border-color 160ms var(--ease-studio),
+      box-shadow 160ms var(--ease-studio),
+      background-color 160ms var(--ease-studio);
+  }
+
+  .studio-input::placeholder,
+  .studio-textarea::placeholder {
+    color: var(--text-muted);
+  }
+
+  .studio-input:hover:not(:read-only):not(:disabled),
+  .studio-select:hover:not(:disabled),
+  .studio-textarea:hover:not(:read-only):not(:disabled) {
+    border-color: var(--border-strong);
+  }
+
+  .studio-input:focus,
+  .studio-select:focus,
+  .studio-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(245, 165, 36, 0.16);
+  }
+
+  .studio-input:read-only {
+    background-color: rgba(15, 17, 21, 0.55);
+    color: var(--text-secondary);
+    cursor: default;
+  }
+
+  .studio-input-error {
+    border-color: rgba(248, 113, 113, 0.65) !important;
+    background-color: rgba(248, 113, 113, 0.05) !important;
+  }
+
+  .studio-input-valid {
+    border-color: rgba(52, 211, 153, 0.55) !important;
+  }
+
+  .studio-select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+    padding-right: 2.25rem;
+    cursor: pointer;
+  }
+
+  .studio-select::picker-icon {
+    display: none;
+  }
+
+  .studio-select option {
+    background-color: #14161A;
+    color: #F4F4F6;
+  }
+
+  /* Calm Neutral & Semantic Chips */
+  .studio-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background-color: var(--bg-surface-elevated);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .studio-chip-accent {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: #FCD34D;
+  }
+
+  /* Tactile Selectable Pill Checkboxes (Sudsy slot selector feel) */
+  .studio-pill-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: 10px;
+    background-color: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 140ms var(--ease-studio),
+      border-color 150ms var(--ease-studio),
+      background-color 150ms var(--ease-studio),
+      color 150ms var(--ease-studio);
+  }
+
+  .studio-pill-option:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    background-color: var(--bg-surface-elevated);
+  }
+
+  .studio-pill-option:active {
+    transform: scale(0.97);
+  }
+
+  .studio-pill-option.is-selected,
+  .studio-pill-option:has(input:checked) {
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 1px rgba(245, 165, 36, 0.35);
+  }
+
+  /* Status Pills with 6px Semantic Dot */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .status-pill-accepted {
+    background-color: var(--status-accepted-bg);
+    color: var(--status-accepted-ink);
+    border: 1px solid var(--status-accepted-border);
+  }
+
+  .status-pill-accepted::before {
+    background-color: var(--status-accepted-dot);
+  }
+
+  .status-pill-pending {
+    background-color: var(--status-pending-bg);
+    color: var(--status-pending-ink);
+    border: 1px solid var(--status-pending-border);
+  }
+
+  .status-pill-pending::before {
+    background-color: var(--status-pending-dot);
+  }
+
+  .status-pill-rejected {
+    background-color: var(--status-rejected-bg);
+    color: var(--status-rejected-ink);
+    border: 1px solid var(--status-rejected-border);
+  }
+
+  .status-pill-rejected::before {
+    background-color: var(--status-rejected-dot);
+  }
+
+  .status-pill-inactive {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .status-pill-inactive::before {
+    background-color: var(--text-muted);
+  }
+
+  /* Segmented Control Tray */
+  .studio-segment-tray {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background-color: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .studio-segment-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color 150ms var(--ease-studio),
+      color 150ms var(--ease-studio);
+  }
+
+  .studio-segment-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .studio-segment-btn.is-active {
+    background-color: #22252E;
+    color: var(--text-primary);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* Native <dialog> Modals */
+  dialog.studio-dialog {
+    background: transparent;
+    border: none;
+    padding: 1rem;
+    max-width: 32rem;
+    width: 100%;
+    color: var(--text-primary);
+    margin: auto;
+  }
+
+  dialog.studio-dialog::backdrop {
+    background: rgba(6, 7, 9, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  dialog.studio-dialog[open] .studio-dialog-panel {
+    animation: studioDialogIn 200ms var(--ease-studio) both;
+  }
+}
+
+@keyframes studioDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

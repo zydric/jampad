@@ -1,21 +1,29 @@
-# Harmonix
+# JamPad
 
-A web platform designed to connect musicians and bands with opportunities, enabling collaboration, networking, and community building.
+*Find your players. Lock in the set.*
 
-## Goals
+An after-hours, dark-studio musician-to-band gig & audition platform built with Django, Tailwind CSS, and PostgreSQL. Musicians browse open chairs by instrument and genre, send audition notes, and track application status; band admins post gig openings, review applicants, and manage their roster from one quiet workspace.
 
-- Provide a simple and reliable way for musicians and bands to showcase themselves
-- Enable discovery and listings of opportunities (e.g., auditions, gigs, collaborations)
-- Lay the foundation for scalable features such as user accounts, profiles, and listings
+---
+
+## Features
+
+- **Live Stage Preview Landing (`/`):** Displays active open gigs directly from the database before sign-in.
+- **Role-Based Flows:** Dedicated experiences for **Musicians** (search, filter by genre/instrument, apply via modal sheet, track & withdraw applications) and **Band Admins** (post/edit/pause/delete listings, review incoming auditions, accept or reject applicants).
+- **Dark-Studio UI System:** Matte Graphite (`#0C0D10`) and Elevated Charcoal (`#14161A`) surfaces, Studio Amber (`#F5A524`) primary accents, centered Smoked Liquid Glass floating navigation dock, tactile pill selectors, native `<dialog>` modals, and WCAG-verified ink hierarchy (documented in [`DESIGN.md`](DESIGN.md)).
+- **Profile Management:** Inline profile editing with instrument/genre selectors, custom tags, and public profile dossiers.
+- **Password Reset Flow:** Tokenized email reset workflow with dark-studio transactional email template.
 
 ---
 
 ## Tech Stack
 
-- **Backend:** Django (Python web framework)
-- **Database:** Supabase (PostgreSQL)
-- **Frontend:** Tailwind CSS
-- **Hosting:** Render
+- **Backend:** Django 4.2 (Python), Django REST Framework
+- **Database:** PostgreSQL (Supabase in production) / SQLite (local development)
+- **Frontend:** Tailwind CSS v3 + custom JamPad Studio design tokens (`static/css/input.css`)
+- **Hosting & Static Assets:** Render + Gunicorn + WhiteNoise
+
+---
 
 ## Team Members
 
@@ -25,73 +33,51 @@ A web platform designed to connect musicians and bands with opportunities, enabl
 | Zander Aligato | Backend Developer | zander.aligato@cit.edu |
 | Treasure Louise Abadinas | Frontend Developer | treasurelouise.abadinas@cit.edu |
 
-## Deployed Application
-
-**Live Demo:** [Harmonix on Render - Coming Soon]
-
 ---
 
-## Quick Setup for New Developers
+## Local Development Setup
 
-### 1. Clone and Setup Environment
+### 1. Clone and Create a Virtual Environment
+
 ```bash
-# Clone the repository
-git clone <repo_url>
-cd harmonix
+git clone git@github.com:zydric/jampad.git
+cd jampad
 
-# Create virtual environment
-python -m venv env
-
-# Activate vitual environment
-env\Scripts\activate          
-
-# You should see (env) in your terminal prompt - this is IMPORTANT!
+python3 -m venv venv
+source venv/bin/activate        # macOS / Linux
+# venv\Scripts\activate         # Windows
 ```
 
-### 2. Install Dependencies
+### 2. Install Python & Frontend Dependencies
+
 ```bash
-# 1. Make sure you're in the virtual environment (see (env) in prompt)
 pip install -r requirements.txt
-
-# 2. Create a new file named .env in the project root (same folder as manage.py) 
-#    and paste the DATABASE_URL in that file.
+npm install
 ```
 
-### 3. Database Setup
+### 3. Configure Environment & Database
+
+Copy `.env.example` to `.env` and set `DATABASE_URL` if using PostgreSQL (otherwise Django defaults to local `db.sqlite3`):
+
 ```bash
 python manage.py migrate
+python manage.py seed_listings   # Optional: seed sample bands, gigs, and a musician account
 ```
 
-### 4. Start Development
+### 4. Build Tailwind CSS & Run the Server
+
 ```bash
+npm run build:css
 python manage.py runserver
 # Visit http://127.0.0.1:8000/
 ```
-
-### ⚠️ **CRITICAL: Always Activate Virtual Environment**
-Every time you start work:
-```bash
-cd harmonix
-env\Scripts\activate    # You MUST see (env) in your prompt
-```
-**Without (env) showing, Django commands will fail!**
 
 ---
 
 ## Contributing
 
-For detailed information about our development workflow, git conventions, coding standards, and best practices, please see our [**CONTRIBUTING.md**](CONTRIBUTING.md) guide.
-
-This includes:
-- Branch naming conventions and workflow rules
-- Commit message standards
-- Daily development workflow
-- Project structure guidelines
-- Common pitfalls and solutions
-- Essential commands reference
-
----
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for branching conventions, commit standards, and workflow guidelines.
 
 ## License
 
-This project is developed as part of an academic coursework.
+Originally developed as academic coursework (CSIT327) and overhauled into **JamPad**.

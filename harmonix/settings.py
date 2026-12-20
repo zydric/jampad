@@ -142,9 +142,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'harmonix.wsgi.application'
 
-LOGIN_URL = 'login'
+LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'listings:feed'
-LOGOUT_REDIRECT_URL = 'login'
+LOGOUT_REDIRECT_URL = 'landing'
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
@@ -226,7 +226,7 @@ if ENV == 'production':
     EMAIL_USE_TLS = True
     EMAIL_HOST_USER = 'apikey'  # This is literally the string 'apikey'
     EMAIL_HOST_PASSWORD = os.getenv('SENDGRID_API_KEY')
-    DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@harmonix.com')
+    DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@jampad.app')
     SERVER_EMAIL = DEFAULT_FROM_EMAIL
     EMAIL_TIMEOUT = 10  # 10 seconds timeout for SMTP connection
 else:

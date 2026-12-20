@@ -1,277 +1,287 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Listing Details - Harmonix{% endblock %}
+{% block title %}{{ listing.title }} — JamPad{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Back Button -->
-        <div class="mb-6">
-            <a href="{% url 'listings:feed' %}" class="flex items-center text-gray-500 hover:text-[#4F2FC0] transition-colors whitespace-nowrap">
-                <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-                </svg>
-                Back to Listings
+<div class="max-w-[820px] mx-auto px-4 sm:px-6">
+    {% include 'components/messages.html' %}
+
+    <!-- Quiet Breadcrumb -->
+    <div class="mb-5">
+        <a href="{% url 'listings:feed' %}"
+           class="inline-flex items-center gap-1.5 text-sm font-medium text-[#A6AAB4] hover:text-[#F4F4F6] transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            Back to {% if user.is_band_admin %}My Listings{% else %}Gigs{% endif %}
+        </a>
+    </div>
+
+    <!-- Unified Dark-Studio Dossier Card -->
+    <article class="studio-card overflow-hidden">
+        <!-- Header Block -->
+        <div class="p-6 sm:p-8 border-b border-white/[0.08]">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                        {% if listing.is_active %}
+                            <span class="status-pill status-pill-accepted">Accepting auditions</span>
+                        {% else %}
+                            <span class="status-pill status-pill-inactive">Closed</span>
+                        {% endif %}
+                        <span class="text-xs text-[#7A7F8C] tabular-nums">
+                            {{ listing.posted_date_display }} · {{ listing.application_count }} applicant{{ listing.application_count|pluralize }}
+                        </span>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-[1.875rem] font-semibold leading-tight text-[#F4F4F6] mb-2 break-words">
+                        {{ listing.title }}
+                    </h1>
+
+                    <p class="text-base text-[#A6AAB4]">
+                        {{ listing.band_name }}
+                        <span class="text-[#7A7F8C] text-sm">
+                            · posted by
+                            <a href="{% url 'accounts:view_profile' username=listing.band_admin.username %}"
+                               class="text-[#A6AAB4] hover:text-[#F5A524] transition-colors">
+                                @{{ listing.band_admin.username }}
+                            </a>
+                        </span>
+                    </p>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+                    {% if is_owner %}
+                        <a href="{% url 'listings:edit' pk=listing.pk %}" class="studio-btn-secondary">
+                            Edit
+                        </a>
+                        <button type="button"
+                                onclick="document.getElementById('deleteListingDialog').showModal()"
+                                class="studio-btn-danger">
+                            Delete
+                        </button>
+                    {% elif can_apply %}
+                        <button type="button"
+                                onclick="document.getElementById('applicationDialog').showModal()"
+                                class="studio-btn-primary">
+                            Apply to Gig
+                        </button>
+                    {% elif user_has_applied %}
+                        <div class="flex flex-col sm:items-end gap-1">
+                            <span class="status-pill {% if user_application.status == 'accepted' %}status-pill-accepted{% elif user_application.status == 'rejected' %}status-pill-rejected{% else %}status-pill-pending{% endif %}">
+                                {{ user_application.get_status_display }}
+                            </span>
+                            <span class="text-xs text-[#7A7F8C] tabular-nums">
+                                {{ user_application.application_date_display }}
+                            </span>
+                        </div>
+                    {% elif not listing.is_active %}
+                        <span class="status-pill status-pill-inactive">Listing closed</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- About This Opportunity -->
+        <div class="p-6 sm:p-8 border-b border-white/[0.08]">
+            <h2 class="text-sm font-semibold text-[#F4F4F6] mb-3">About this opportunity</h2>
+            <div class="text-[15px] text-[#A6AAB4] leading-[1.7] max-w-[68ch] space-y-3 break-words">
+                {{ listing.description|linebreaks }}
+            </div>
+        </div>
+
+        <!-- Looking For (Structured Spec Grid) -->
+        <div class="p-6 sm:p-8">
+            <h2 class="text-sm font-semibold text-[#F4F4F6] mb-4">Looking for</h2>
+            <dl class="divide-y divide-white/[0.08]">
+                <div class="py-3.5 first:pt-0 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6">
+                    <dt class="text-xs font-medium text-[#7A7F8C] sm:w-36 flex-shrink-0">Instruments</dt>
+                    <dd class="flex flex-wrap gap-2">
+                        {% for instrument in listing.instruments_list %}
+                            <span class="studio-chip studio-chip-accent">{{ instrument }}</span>
+                        {% endfor %}
+                    </dd>
+                </div>
+                <div class="py-3.5 last:pb-0 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6">
+                    <dt class="text-xs font-medium text-[#7A7F8C] sm:w-36 flex-shrink-0">Genres</dt>
+                    <dd class="flex flex-wrap gap-2">
+                        {% for genre in listing.genres_list %}
+                            <span class="studio-chip">{{ genre }}</span>
+                        {% endfor %}
+                    </dd>
+                </div>
+            </dl>
+        </div>
+    </article>
+
+    {% if is_owner %}
+    <!-- Band Admin Applicants Section -->
+    <section class="mt-6 studio-card overflow-hidden">
+        <div class="px-6 sm:px-8 py-5 border-b border-white/[0.08] flex items-center justify-between">
+            <h2 class="text-base font-semibold text-[#F4F4F6] tabular-nums">
+                Applicants ({{ applications.count|default:0 }})
+            </h2>
+            <a href="{% url 'applications:my_applications' %}"
+               class="text-xs font-medium text-[#A6AAB4] hover:text-[#F5A524] transition-colors">
+                All received applications →
             </a>
         </div>
 
-        <!-- Main Content -->
-        <div class="bg-white rounded-lg shadow-sm border-2 border-gray-200 overflow-hidden">
-            <!-- Header -->
-            <div class="p-8 border-b-2 border-gray-200 bg-gradient-to-br from-purple-50 to-indigo-50">
-                <div class="flex justify-between items-start mb-4">
-                    <div class="flex-1">
-                        <h1 class="text-4xl font-bold text-gray-900 mb-3">{{ listing.title }}</h1>
-                        <div class="flex items-center space-x-4 mb-4">
-                            <span class="text-2xl font-semibold text-[#4F2FC0]">{{ listing.band_name }}</span>
-                            {% if not listing.is_active %}
-                                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm font-medium">
-                                    Inactive
-                                </span>
-                            {% endif %}
+        <div class="divide-y divide-white/[0.08]">
+            {% for application in applications %}
+            <div class="p-6 sm:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                        <!-- Initials Avatar -->
+                        <div class="w-10 h-10 rounded-full bg-[#1A1D23] border border-white/[0.10] flex items-center justify-center text-xs font-semibold text-[#F4F4F6] uppercase flex-shrink-0">
+                            {{ application.musician.username|slice:":2" }}
                         </div>
-                        
-                        <!-- Genres -->
-                        <div class="flex flex-wrap gap-2 mb-4">
-                            {% for genre in listing.genres_list %}
-                                <span class="px-3 py-1 bg-purple-100 text-[#4F2FC0] rounded-full text-sm font-medium">{{ genre }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    
-                    <!-- Action Buttons -->
-                    <div class="flex space-x-3 flex-shrink-0">
-                        {% if is_owner %}
-                            <!-- Band Admin Actions -->
-                            <a href="{% url 'listings:edit' pk=listing.pk %}" 
-                               class="px-6 py-2 text-white rounded-lg font-medium hover:opacity-90 transition whitespace-nowrap flex items-center gap-2" style="background-color: var(--primary-color);">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
-                                    <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" />
-                                </svg>
-                                Edit Listing
-                            </a>
-                            <button onclick="confirmDelete()" 
-                                    class="px-6 py-2 border-2 border-red-500 text-red-600 rounded-lg font-medium hover:bg-red-50 transition whitespace-nowrap flex items-center gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
-                                </svg>
-                                Delete
-                            </button>
-                        {% elif can_apply %}
-                            <!-- Musician Apply Button -->
-                            <button onclick="showApplicationModal()" 
-                                    class="px-6 py-2 bg-[#4F2FC0] text-white rounded-md font-medium hover:bg-[#3f24a0] transition-colors">
-                                Apply Now
-                            </button>
-                        {% elif user_has_applied %}
-                            <!-- Already Applied -->
-                            <div class="px-6 py-2 bg-green-100 text-green-800 rounded-md font-medium">
-                                Applied on {{ user_application.application_date_display }}
-                            </div>
-                        {% elif not listing.is_active %}
-                            <!-- Inactive Listing -->
-                            <div class="px-6 py-2 bg-gray-100 text-gray-600 rounded-md font-medium">
-                                This listing is no longer active
-                            </div>
-                        {% endif %}
-                    </div>
-                </div>
-                
-                <!-- Metadata -->
-                <div class="flex items-center space-x-6 text-sm text-gray-500">
-                    <div class="flex items-center">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                        </svg>
-                        {{ listing.posted_date_display }}
-                    </div>
-                    
-                    <div class="flex items-center">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                        </svg>
-                        {{ listing.application_count }} application{{ listing.application_count|pluralize }}
-                    </div>
-                </div>
-            </div>
 
-            <!-- Description -->
-            <div class="p-8 border-b-2 border-gray-200 bg-gray-50">
-                <h2 class="text-xl font-bold text-gray-900 mb-4">About This Opportunity</h2>
-                <div class="prose max-w-full text-gray-700 leading-relaxed break-words" style="overflow-wrap: break-word; word-break: break-word;">
-                    {{ listing.description|linebreaks }}
-                </div>
-            </div>
-
-            <!-- Requirements -->
-            <div class="p-8">
-                <h2 class="text-xl font-bold text-gray-900 mb-6">What We're Looking For</h2>
-                
-                <div class="space-y-6">
-                    <!-- Instruments -->
-                    <div class="bg-purple-50 p-6 rounded-lg border border-purple-100">
-                        <h3 class="text-base font-semibold text-gray-900 mb-3">Instruments Needed</h3>
-                        <div class="flex flex-wrap gap-2">
-                            {% for instrument in listing.instruments_list %}
-                                <span class="px-4 py-2 bg-white border-2 border-purple-200 text-gray-800 rounded-full text-sm font-medium">{{ instrument }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-                    
-                    <!-- Musical Styles -->
-                    <div class="bg-indigo-50 p-6 rounded-lg border border-indigo-100">
-                        <h3 class="text-base font-semibold text-gray-900 mb-3">Musical Styles</h3>
-                        <div class="flex flex-wrap gap-2">
-                            {% for genre in listing.genres_list %}
-                                <span class="px-4 py-2 bg-white border-2 border-indigo-200 text-[#4F2FC0] rounded-full text-sm font-medium">{{ genre }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {% if is_owner %}
-        <!-- Applications Section (Only for Band Admin) -->
-        <div class="mt-8 bg-white rounded-lg shadow-sm border-2 border-gray-200 overflow-hidden">
-            <div class="p-6 border-b-2 border-gray-200 bg-gradient-to-r from-gray-50 to-slate-50">
-                <h2 class="text-xl font-bold text-gray-900">
-                    Applications {% if applications %}({{ applications.count }}){% else %}(0){% endif %}
-                </h2>
-            </div>
-            
-            <div class="divide-y divide-gray-200">
-                {% for application in applications %}
-                <div class="p-6">
-                    <div class="flex justify-between items-start">
-                        <div class="flex-1">
-                            <div class="flex items-center space-x-3 mb-2">
-                                <h3 class="font-medium text-gray-900">{{ application.musician.username }}</h3>
-                                <span class="px-2 py-1 text-xs font-medium rounded-full 
-                                    {% if application.status == 'pending' %}bg-yellow-100 text-yellow-800
-                                    {% elif application.status == 'accepted' %}bg-green-100 text-green-800
-                                    {% else %}bg-red-100 text-red-800{% endif %}">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+                                <a href="{% url 'accounts:view_profile' username=application.musician.username %}"
+                                   class="text-base font-semibold text-[#F4F4F6] hover:text-[#F5A524] transition-colors">
+                                    @{{ application.musician.username }}
+                                </a>
+                                <span class="status-pill {% if application.status == 'accepted' %}status-pill-accepted{% elif application.status == 'rejected' %}status-pill-rejected{% else %}status-pill-pending{% endif %}">
                                     {{ application.get_status_display }}
                                 </span>
                             </div>
-                            
-                            {% if application.musician.instruments %}
-                            <div class="flex flex-wrap gap-1 mb-3">
+
+                            {% if application.musician.instruments_list %}
+                            <div class="flex flex-wrap gap-1.5 mb-3">
                                 {% for instrument in application.musician.instruments_list %}
-                                <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{{ instrument }}</span>
+                                    <span class="studio-chip">{{ instrument }}</span>
                                 {% endfor %}
                             </div>
                             {% endif %}
-                            
+
                             {% if application.message %}
-                            <p class="text-gray-700 text-sm">{{ application.message }}</p>
+                            <div class="studio-well p-3.5 text-sm text-[#A6AAB4] leading-relaxed mb-3 max-w-[64ch]">
+                                {{ application.message }}
+                            </div>
                             {% endif %}
-                            
-                            <p class="text-xs text-gray-500 mt-2">{{ application.application_date_display }}</p>
+
+                            <div class="flex flex-wrap items-center gap-3 text-xs text-[#7A7F8C] tabular-nums">
+                                <span>{{ application.application_date_display }}</span>
+                                <span aria-hidden="true">·</span>
+                                <a href="{% url 'accounts:view_profile' username=application.musician.username %}"
+                                   class="text-[#A6AAB4] hover:text-[#F5A524] transition-colors">
+                                    View profile →
+                                </a>
+                            </div>
                         </div>
-                        
-                        {% if application.status == 'pending' %}
-                        <div class="flex space-x-2 ml-4">
-                            <form method="post" action="{% url 'applications:update_status' pk=application.pk %}" class="inline">
-                                {% csrf_token %}
-                                <input type="hidden" name="status" value="accepted">
-                                <button type="submit" 
-                                        class="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700 transition-colors">
-                                    Accept
-                                </button>
-                            </form>
-                            <form method="post" action="{% url 'applications:update_status' pk=application.pk %}" class="inline">
-                                {% csrf_token %}
-                                <input type="hidden" name="status" value="rejected">
-                                <button type="submit" 
-                                        class="px-3 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700 transition-colors">
-                                    Reject
-                                </button>
-                            </form>
-                        </div>
-                        {% endif %}
                     </div>
+
+                    {% if application.status == 'pending' %}
+                    <div class="flex items-center gap-2 flex-shrink-0 pl-13 sm:pl-0">
+                        <form method="post" action="{% url 'applications:update_status' pk=application.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="accepted">
+                            <button type="submit" class="studio-btn-accept">Accept</button>
+                        </form>
+                        <form method="post" action="{% url 'applications:update_status' pk=application.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="rejected">
+                            <button type="submit" class="studio-btn-danger !py-1.5 !px-3.5 !text-[13px]">Reject</button>
+                        </form>
+                    </div>
+                    {% endif %}
                 </div>
-                {% empty %}
-                <div class="p-6 text-center text-gray-500">
-                    No applications yet.
-                </div>
-                {% endfor %}
             </div>
+            {% empty %}
+            <div class="p-10 text-center">
+                <p class="text-sm font-medium text-[#F4F4F6] mb-1">No applicants yet</p>
+                <p class="text-xs text-[#7A7F8C]">Musicians who apply to this gig will appear here for review.</p>
+            </div>
+            {% endfor %}
         </div>
-        {% endif %}
-    </div>
+    </section>
+    {% endif %}
 </div>
 
-<!-- Application Modal (for Musicians) -->
 {% if can_apply %}
-<div id="applicationModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
-    <div class="relative top-20 mx-auto p-5 border-2 border-gray-300 w-96 shadow-lg rounded-lg bg-white">
-        <div class="mt-3">
-            <h3 class="text-xl font-bold text-gray-900 mb-4">Apply to {{ listing.title }}</h3>
-            
-            <form method="post" action="{% url 'applications:apply' pk=listing.pk %}">
+<!-- Native <dialog> Apply Sheet -->
+<dialog id="applicationDialog" class="studio-dialog">
+    <div class="studio-dialog-panel smoked-glass-strong rounded-[20px] p-6 sm:p-7">
+        <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+                <h3 class="text-lg font-semibold text-[#F4F4F6]">Apply to {{ listing.title }}</h3>
+                <p class="text-xs text-[#7A7F8C] mt-1">{{ listing.band_name }}</p>
+            </div>
+            <button type="button"
+                    onclick="document.getElementById('applicationDialog').close()"
+                    class="text-[#7A7F8C] hover:text-[#F4F4F6] transition-colors p-1 rounded-lg"
+                    aria-label="Close modal">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <form method="post" action="{% url 'applications:apply' pk=listing.pk %}">
+            {% csrf_token %}
+            <div class="mb-5">
+                <label for="message" class="studio-label">Cover message <span class="text-[#7A7F8C] font-normal">(optional)</span></label>
+                <textarea id="message"
+                          name="message"
+                          rows="4"
+                          class="studio-textarea"
+                          placeholder="Share your gear, availability, influences, or links to recordings..."></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5">
+                <button type="button"
+                        onclick="document.getElementById('applicationDialog').close()"
+                        class="studio-btn-secondary">
+                    Cancel
+                </button>
+                <button type="submit" class="studio-btn-primary">
+                    Submit Application
+                </button>
+            </div>
+        </form>
+    </div>
+</dialog>
+{% endif %}
+
+{% if is_owner %}
+<!-- Native <dialog> Delete Confirmation Sheet -->
+<dialog id="deleteListingDialog" class="studio-dialog">
+    <div class="studio-dialog-panel smoked-glass-strong rounded-[20px] p-6 sm:p-7">
+        <h3 class="text-lg font-semibold text-[#F4F4F6] mb-2">Delete this listing?</h3>
+        <p class="text-sm text-[#A6AAB4] leading-relaxed mb-6">
+            "<span class="text-[#F4F4F6] font-medium">{{ listing.title }}</span>" and its applications will be permanently removed. This cannot be undone.
+        </p>
+
+        <div class="flex items-center justify-end gap-2.5">
+            <button type="button"
+                    onclick="document.getElementById('deleteListingDialog').close()"
+                    class="studio-btn-secondary">
+                Cancel
+            </button>
+            <form method="post" action="{% url 'listings:delete' pk=listing.pk %}">
                 {% csrf_token %}
-                <div class="mb-4">
-                    <label for="message" class="block text-base font-semibold text-gray-900 mb-3">
-                        Cover Message (Optional)
-                    </label>
-                    <textarea id="message" name="message" rows="4" 
-                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                              placeholder="Tell the band why you're interested and what you can bring to the project..."></textarea>
-                </div>
-                
-                <div class="flex justify-end space-x-3">
-                    <button type="button" onclick="hideApplicationModal()" 
-                            class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors">
-                        Cancel
-                    </button>
-                    <button type="submit" 
-                            class="px-4 py-2 bg-[#4F2FC0] text-white rounded-md hover:bg-[#3f24a0] transition-colors">
-                        Submit Application
-                    </button>
-                </div>
+                <button type="submit" class="studio-btn-danger">
+                    Delete Listing
+                </button>
             </form>
         </div>
     </div>
-</div>
+</dialog>
 {% endif %}
+{% endblock %}
 
+{% block extra_js %}
 <script>
-// Application Modal Functions
-function showApplicationModal() {
-    document.getElementById('applicationModal').classList.remove('hidden');
-}
-
-function hideApplicationModal() {
-    document.getElementById('applicationModal').classList.add('hidden');
-}
-
-// Delete Confirmation
-function confirmDelete() {
-    if (confirm('Are you sure you want to delete this listing? This action cannot be undone.')) {
-        // Create and submit delete form
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '{% url "listings:delete" pk=listing.pk %}';
-        
-        const csrfToken = document.createElement('input');
-        csrfToken.type = 'hidden';
-        csrfToken.name = 'csrfmiddlewaretoken';
-        csrfToken.value = '{{ csrf_token }}';
-        
-        form.appendChild(csrfToken);
-        document.body.appendChild(form);
-        form.submit();
-    }
-}
-
-// Close modal when clicking outside
-document.getElementById('applicationModal')?.addEventListener('click', function(e) {
-    if (e.target === this) {
-        hideApplicationModal();
-    }
+document.querySelectorAll('dialog.studio-dialog').forEach(function(dialog) {
+    dialog.addEventListener('click', function(e) {
+        if (e.target === dialog) {
+            dialog.close();
+        }
+    });
 });
 </script>
 {% endblock %}

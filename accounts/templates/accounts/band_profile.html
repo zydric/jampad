@@ -1,297 +1,243 @@
 {% extends "base.html" %}
+{% load static %}
 {% load custom_filters %}
 
-{% block title %}My Profile - Harmonix{% endblock %}
+{% block title %}Band Profile — JamPad{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <!-- Header -->
-            <div class="mb-8 flex items-start justify-between">
-                <div>
-                    <h1 class="text-4xl font-bold text-gray-900 mb-2">My Profile</h1>
-                    <p class="text-gray-600">Manage your musical profile and preferences</p>
-                </div>
-                <div id="headerButtons">
-                    <!-- View Mode Button -->
-                    <button id="editButton" onclick="enterEditMode()" class="px-6 py-3 rounded-lg font-semibold text-white transition hover:opacity-90" style="background-color: var(--primary-color);">
-                        Edit Profile
-                    </button>
-                    <!-- Edit Mode Buttons (Hidden by default) -->
-                    <div id="saveButtons" class="hidden space-x-3">
-                        <button onclick="exitEditMode()" class="px-6 py-3 rounded-lg font-semibold border-2 border-gray-300 text-gray-700 hover:bg-gray-50 transition">
-                            Cancel
-                        </button>
-                        <button type="submit" form="profile-form" class="px-6 py-3 rounded-lg font-semibold text-white transition hover:opacity-90" style="background-color: var(--primary-color);">
-                            Save Changes
-                        </button>
-                    </div>
-                </div>
-            </div>
+<div class="max-w-[960px] mx-auto px-4 sm:px-6">
+    {% include 'components/messages.html' %}
 
-    <!-- Messages -->
-    {% if messages %}
-        <div class="mb-6 space-y-3">
-            {% for message in messages %}
-                <div class="{% if message.tags == 'error' %}bg-red-50 border border-red-200 text-red-800{% elif message.tags == 'success' %}bg-green-50 border border-green-200 text-green-800{% else %}bg-blue-50 border border-blue-200 text-blue-800{% endif %} px-4 py-3 rounded-lg">
-                    {{ message }}
-                </div>
-            {% endfor %}
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+        <div>
+            <p class="text-xs font-medium text-[#7A7F8C] mb-1.5">Band Admin Profile</p>
+            <h1 class="text-[1.75rem] font-semibold text-[#F4F4F6]">Band Profile</h1>
         </div>
-    {% endif %}
+        <div id="headerButtons" class="flex items-center gap-2.5">
+            <button type="button" id="editButton" onclick="enterEditMode()" class="studio-btn-primary">
+                Edit Profile
+            </button>
+            <div id="saveButtons" class="hidden items-center gap-2.5">
+                <button type="button" onclick="exitEditMode()" class="studio-btn-secondary">
+                    Cancel
+                </button>
+                <button type="submit" form="profile-form" class="studio-btn-primary">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
 
-            <!-- Main Content Form -->
-            <form id="profile-form" method="POST" class="contents">
-                {% csrf_token %}
-                
-            <!-- Main Content - Two Column Layout -->
-            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                
-                <!-- Left Sidebar -->
-                <div class="lg:col-span-1">
-                    <div class="bg-white border border-gray-200 rounded-2xl p-6">
-                        <!-- Profile Avatar -->
-                        <div class="flex justify-center mb-6">
-                            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
-                                </svg>
+    <form id="profile-form" method="POST">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Identity Card -->
+            <aside class="lg:col-span-4 studio-card p-6">
+                <div class="flex flex-col items-center text-center pb-5 border-b border-white/[0.08]">
+                    <div class="w-20 h-20 rounded-full bg-[#1A1D23] border border-white/[0.12] flex items-center justify-center text-xl font-semibold text-[#F4F4F6] uppercase mb-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                        {{ user.username|slice:":2" }}
+                    </div>
+
+                    <h2 class="text-lg font-semibold text-[#F4F4F6]">@{{ user.username }}</h2>
+
+                    {% if user.location %}
+                    <p class="text-xs text-[#A6AAB4] mt-1 inline-flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5 text-[#7A7F8C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        {{ user.location }}
+                    </p>
+                    {% endif %}
+
+                    <div class="mt-3">
+                        <span class="status-pill status-pill-pending">{{ user.get_role_display }}</span>
+                    </div>
+                </div>
+
+                <!-- Genres Preview -->
+                <div class="pt-5">
+                    <h3 class="text-xs font-semibold text-[#7A7F8C] mb-3">Genres</h3>
+                    <div id="sidebar-genres" class="flex flex-wrap gap-1.5">
+                        {% for genre in user.genres_list %}
+                            <span class="studio-chip">{{ genre }}</span>
+                        {% empty %}
+                            <span class="text-xs text-[#7A7F8C]">No genres selected</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Details & Edit Form -->
+            <div class="lg:col-span-8 space-y-6">
+                <div class="studio-card p-6 sm:p-7">
+                    <h2 class="text-base font-semibold text-[#F4F4F6] mb-5">Basic information</h2>
+
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="id_username" class="studio-label">Username</label>
+                                <input id="id_username"
+                                       type="text"
+                                       name="username"
+                                       value="{{ user.username }}"
+                                       class="editable-field studio-input"
+                                       readonly>
+                            </div>
+                            <div>
+                                <label for="id_email" class="studio-label">Email</label>
+                                <input id="id_email"
+                                       type="email"
+                                       name="email"
+                                       value="{{ user.email }}"
+                                       class="studio-input"
+                                       readonly>
                             </div>
                         </div>
 
-                        <!-- Username -->
-                        <h2 class="text-xl font-bold text-gray-900 text-center mb-1">@{{ user.username }}</h2>
-                        
-                        <!-- Location -->
-                        <div class="flex items-center justify-center gap-1 text-gray-600 mb-6 text-sm">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
-                            </svg>
-                            {{ user.location }}
-                        </div>
-
-                        <!-- Role Section -->
-                        <div class="mb-6">
-                            <h3 class="font-bold text-gray-900 mb-3">Role</h3>
-                            <span class="inline-block px-4 py-2 bg-gray-100 text-gray-900 text-sm font-medium rounded-full">
-                                {{ user.role }}
-                            </span>
-                        </div>
-
-                        <!-- Genres Section -->
                         <div>
-                            <h3 class="font-bold text-gray-900 mb-3">Genres</h3>
-                            <div class="flex flex-wrap gap-2">
-                                {% for genre in user.genres_list %}
-                                    <span class="px-3 py-1 bg-gray-100 text-gray-900 text-sm font-medium rounded-full">
-                                        {{ genre }}
-                                    </span>
-                                {% empty %}
-                                    <span class="text-gray-500 text-sm">No genres selected</span>
-                                {% endfor %}
-                            </div>
+                            <label for="id_location" class="studio-label">Location</label>
+                            <input id="id_location"
+                                   type="text"
+                                   name="location"
+                                   value="{{ user.location|default:'' }}"
+                                   placeholder="e.g., Los Angeles, CA"
+                                   class="editable-field studio-input"
+                                   readonly>
                         </div>
                     </div>
                 </div>
 
-                <!-- Right Content Area -->
-                <div class="lg:col-span-3">
-                    <div class="bg-white border border-gray-200 rounded-2xl p-8">
-                        <!-- Basic Information Section -->
-                        <h2 class="text-2xl font-bold text-gray-900 mb-8">Basic Information</h2>
+                <!-- Genres Edit Section (Shown in Edit Mode) -->
+                <div id="genresSection" class="hidden studio-card p-6 sm:p-7">
+                    <h2 class="text-base font-semibold text-[#F4F4F6] mb-1">Band genres</h2>
+                    <p class="text-xs text-[#7A7F8C] mb-4">Select the musical styles your band plays</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="genresGrid"></div>
 
-                        <!-- Form Grid -->
-                        <div class="space-y-6">
-                            <!-- Username & Email Row -->
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div>
-                                    <label class="block font-semibold text-gray-900 mb-2">Username</label>
-                                    <input type="text" name="username" value="{{ user.username }}" 
-                                           class="editable-field w-full px-4 py-2 bg-gray-100 text-gray-600 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#4F2FC0] focus:border-transparent" readonly>
-                                </div>
-                                <div>
-                                    <label class="block font-semibold text-gray-900 mb-2">Email</label>
-                                    <input type="email" name="email" value="{{ user.email }}" 
-                                           class="w-full px-4 py-2 bg-gray-100 text-gray-600 rounded-lg border border-gray-200 focus:outline-none" readonly>
-                                </div>
-                            </div>
-
-                            <!-- Location -->
-                            <div>
-                                <label class="block font-semibold text-gray-900 mb-2">Location</label>
-                                <input type="text" name="location" value="{{ user.location }}" 
-                                       class="editable-field w-full px-4 py-2 bg-gray-100 text-gray-600 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#4F2FC0] focus:border-transparent" readonly>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Genres Section (Hidden in view mode, shown in edit mode) -->
-                    <div id="genresSection" class="hidden bg-white border border-gray-200 rounded-2xl p-8 mt-8">
-                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Genres</h2>
-                        <p class="text-gray-600 mb-6">Select your band's genres</p>
-                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="genresGrid">
-                            <!-- Generated by JavaScript -->
-                        </div>
-                        
-                        <!-- Custom Genre Input -->
-                        <div class="mt-6">
-                            <label class="block font-semibold text-gray-900 mb-2">Add Custom Genre</label>
-                            <div class="flex gap-2">
-                                <input type="text" id="customGenreInput" placeholder="e.g., K-Pop, Vaporwave"
-                                    class="flex-1 px-4 py-2 bg-white text-gray-900 rounded-lg border-2 border-gray-200 focus:outline-none focus:border-gray-400">
-                                <button type="button" onclick="addCustomGenre()"
-                                    class="px-6 py-2 rounded-lg font-semibold text-white transition hover:opacity-90"
-                                    style="background-color: var(--primary-color);">
-                                    Add
-                                </button>
-                            </div>
+                    <div class="mt-5 pt-5 border-t border-white/[0.08]">
+                        <label for="customGenreInput" class="studio-label">Add custom genre</label>
+                        <div class="flex gap-2">
+                            <input type="text"
+                                   id="customGenreInput"
+                                   placeholder="e.g., Post-Rock, Synthwave"
+                                   class="studio-input flex-1">
+                            <button type="button" onclick="addCustomGenre()" class="studio-btn-secondary !rounded-[10px]">
+                                Add
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
-            </form>
+        </div>
+    </form>
 </div>
+{% endblock %}
 
+{% block extra_js %}
 <script>
-    // Data - mapping from database keys to display labels
     const genreMap = {
-        'rock': 'Rock',
-        'jazz': 'Jazz',
-        'indie': 'Indie',
-        'folk': 'Folk',
-        'electronic': 'Electronic',
-        'blues': 'Blues',
-        'country': 'Country',
-        'opm': 'OPM'
+        {% for value, label in genre_choices %}
+            '{{ value|escapejs }}': '{{ label|escapejs }}'{% if not forloop.last %},{% endif %}
+        {% endfor %}
     };
-    
-    // Convert database values (lowercase keys) to display labels (Title Case)
+
+    const allGenres = Object.values(genreMap);
     const initialGenresRaw = ('{{ user.genres|default:""|escapejs }}').split(',').map(s => s.trim()).filter(Boolean);
     const initialGenres = initialGenresRaw.map(key => genreMap[key.toLowerCase()] || key);
-    
-    // Load from backend constants
-    const allGenres = [
-        {% for value, label in genre_choices %}
-            '{{ label|escapejs }}'{% if not forloop.last %},{% endif %}
-        {% endfor %}
-    ];
-    
+
     let selectedGenres = [...initialGenres];
     let editMode = false;
-    
-    // Debug: Log initial values to verify matching
-    console.log('Initial genres from DB (raw):', initialGenresRaw);
-    console.log('Initial genres (mapped):', initialGenres);
 
-    // Enter edit mode
     function enterEditMode() {
         editMode = true;
-        
-        // Toggle buttons
         document.getElementById('editButton').classList.add('hidden');
-        document.getElementById('saveButtons').classList.remove('hidden');
-        document.getElementById('saveButtons').classList.add('flex');
-        
-        // Make fields editable
+        const saveButtons = document.getElementById('saveButtons');
+        saveButtons.classList.remove('hidden');
+        saveButtons.classList.add('flex');
+
         document.querySelectorAll('.editable-field').forEach(field => {
             field.readOnly = false;
-            field.classList.remove('bg-gray-100', 'text-gray-600');
-            field.classList.add('bg-white', 'text-gray-900');
         });
-        
-        // Show genres section
+
         document.getElementById('genresSection').classList.remove('hidden');
-        
-        // Initialize grid
         renderGenresGrid();
+        updateSidebar();
     }
 
-    // Exit edit mode (cancel)
     function exitEditMode() {
         editMode = false;
-        
-        // Toggle buttons
         document.getElementById('editButton').classList.remove('hidden');
-        document.getElementById('saveButtons').classList.add('hidden');
-        document.getElementById('saveButtons').classList.remove('flex');
-        
-        // Make fields readonly again
+        const saveButtons = document.getElementById('saveButtons');
+        saveButtons.classList.add('hidden');
+        saveButtons.classList.remove('flex');
+
         document.querySelectorAll('.editable-field').forEach(field => {
             field.readOnly = true;
-            field.classList.add('bg-gray-100', 'text-gray-600');
-            field.classList.remove('bg-white', 'text-gray-900');
         });
-        
-        // Hide genres section
+
         document.getElementById('genresSection').classList.add('hidden');
-        
-        // Reset selections to initial values
         selectedGenres = [...initialGenres];
         updateSidebar();
     }
 
-    // Render genres grid
+    function syncHiddenInput(name, values) {
+        const form = document.getElementById('profile-form');
+        let input = form.querySelector('input[name="' + name + '"]');
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            form.appendChild(input);
+        }
+        input.value = values.join(', ');
+    }
+
     function renderGenresGrid() {
         const grid = document.getElementById('genresGrid');
         grid.innerHTML = '';
-        
+
         allGenres.forEach(genre => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = `px-4 py-3 rounded-lg font-semibold transition border-2 ${
-                selectedGenres.includes(genre)
-                    ? 'text-white border-0'
-                    : 'text-gray-900 border-gray-200 bg-white hover:border-gray-300'
-            }`;
-            button.style.backgroundColor = selectedGenres.includes(genre) ? 'var(--primary-color)' : 'transparent';
+            const active = selectedGenres.includes(genre);
+            button.className = 'studio-pill-option' + (active ? ' is-selected' : '');
             button.textContent = genre;
             button.onclick = () => toggleGenre(genre);
             grid.appendChild(button);
         });
-        
-        // Update hidden input
-        let input = document.querySelector('input[name="genres"]');
-        if (!input) {
-            input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'genres';
-            document.getElementById('profile-form').appendChild(input);
-        }
-        input.value = selectedGenres.join(', ');
+
+        syncHiddenInput('genres', selectedGenres);
     }
 
-    // Toggle genre selection
     function toggleGenre(genre) {
-        const index = selectedGenres.indexOf(genre);
-        if (index > -1) {
-            selectedGenres.splice(index, 1);
-        } else {
-            selectedGenres.push(genre);
-        }
+        const idx = selectedGenres.indexOf(genre);
+        if (idx > -1) selectedGenres.splice(idx, 1);
+        else selectedGenres.push(genre);
         renderGenresGrid();
         updateSidebar();
     }
 
-    // Update sidebar preview
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
     function updateSidebar() {
-        const genresContainer = document.querySelector('.lg\\:col-span-1 > div > div:last-child .flex');
-        
+        const genresContainer = document.getElementById('sidebar-genres');
         if (genresContainer) {
             genresContainer.innerHTML = selectedGenres.length > 0
-                ? selectedGenres.map(genre => {
-                    return `<span class="px-3 py-1 bg-gray-100 text-gray-900 text-sm font-medium rounded-full inline-flex items-center gap-1">
-                        ${genre}
-                        ${editMode ? `<button type="button" onclick="removeGenre('${genre.replace(/'/g, "\\'")}')" class="ml-1 text-red-600 hover:text-red-800 font-bold text-lg leading-none">×</button>` : ''}
-                    </span>`;
-                  }).join('')
-                : '<span class="text-gray-500 text-sm">No genres selected</span>';
+                ? selectedGenres.map(genre => `
+                    <span class="studio-chip">
+                        ${escapeHtml(genre)}
+                        ${editMode ? `<button type="button" onclick="removeGenre('${genre.replace(/'/g, "\\'")}')" class="ml-0.5 text-[#FCA5A5] hover:text-white leading-none" aria-label="Remove ${escapeHtml(genre)}">×</button>` : ''}
+                    </span>`).join('')
+                : '<span class="text-xs text-[#7A7F8C]">No genres selected</span>';
         }
     }
 
-    // Add custom genre
     function addCustomGenre() {
         const input = document.getElementById('customGenreInput');
         const value = input.value.trim();
-        
         if (value && !selectedGenres.includes(value)) {
             selectedGenres.push(value);
             input.value = '';
@@ -300,57 +246,31 @@
         }
     }
 
-    // Remove genre (works for both predefined and custom)
     function removeGenre(genre) {
-        const index = selectedGenres.indexOf(genre);
-        if (index > -1) {
-            selectedGenres.splice(index, 1);
+        const idx = selectedGenres.indexOf(genre);
+        if (idx > -1) {
+            selectedGenres.splice(idx, 1);
             renderGenresGrid();
             updateSidebar();
         }
     }
 
-    // Allow Enter key to add custom genre
-    document.addEventListener('DOMContentLoaded', function() {
-        const customGenreInput = document.getElementById('customGenreInput');
-        
-        if (customGenreInput) {
-            customGenreInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addCustomGenre();
-                }
-            });
-        }
-    });
-
-    // Helper function to convert display label back to database key
     function getLabelKey(label, map) {
         for (const [key, value] of Object.entries(map)) {
             if (value === label) return key;
         }
         return label.toLowerCase();
     }
-    
-    // Ensure hidden input is updated before form submission
-    document.getElementById('profile-form').addEventListener('submit', function(e) {
-        if (editMode) {
-            // Convert display labels back to database keys (lowercase)
-            const genreKeys = selectedGenres.map(label => getLabelKey(label, genreMap));
-            
-            // Update/create hidden input for genres
-            let genresInput = document.querySelector('input[name="genres"]');
-            if (!genresInput) {
-                genresInput = document.createElement('input');
-                genresInput.type = 'hidden';
-                genresInput.name = 'genres';
-                this.appendChild(genresInput);
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const cg = document.getElementById('customGenreInput');
+        if (cg) cg.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCustomGenre(); } });
+
+        document.getElementById('profile-form').addEventListener('submit', function() {
+            if (editMode) {
+                syncHiddenInput('genres', selectedGenres.map(l => getLabelKey(l, genreMap)));
             }
-            genresInput.value = genreKeys.join(', ');
-            
-            console.log('Submitting genres:', genreKeys.join(', '));
-        }
+        });
     });
 </script>
-
 {% endblock %}

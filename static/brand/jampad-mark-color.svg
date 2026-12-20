@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="JamPad">
+  <defs>
+    <linearGradient id="jp-shell" x1="0" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2129"/>
+      <stop offset="100%" stop-color="#121419"/>
+    </linearGradient>
+    <linearGradient id="jp-amber" x1="34" y1="10" x2="54" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FBBF49"/>
+      <stop offset="100%" stop-color="#F5A524"/>
+    </linearGradient>
+  </defs>
+  <!-- Anodized hardware chassis -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#jp-shell)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+  <!-- Top-left matte pad -->
+  <rect x="10" y="10" width="20" height="20" rx="5.5" fill="#262932"/>
+  <rect x="10.75" y="10.75" width="18.5" height="18.5" rx="4.75" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <!-- Top-right glowing Studio Amber pad (the open chair) -->
+  <rect x="34" y="10" width="20" height="20" rx="5.5" fill="url(#jp-amber)"/>
+  <rect x="34.75" y="10.75" width="18.5" height="18.5" rx="4.75" stroke="rgba(255,255,255,0.32)" stroke-width="1"/>
+  <!-- Bottom-left matte pad -->
+  <rect x="10" y="34" width="20" height="20" rx="5.5" fill="#262932"/>
+  <rect x="10.75" y="34.75" width="18.5" height="18.5" rx="4.75" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <!-- Bottom-right matte pad -->
+  <rect x="34" y="34" width="20" height="20" rx="5.5" fill="#262932"/>
+  <rect x="34.75" y="34.75" width="18.5" height="18.5" rx="4.75" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+</svg>

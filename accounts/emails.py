@@ -43,7 +43,7 @@ def send_password_reset_email(request, user, to_email):
         context = {
             'user': user,
             'reset_url': reset_url,
-            'site_name': 'Harmonix',
+            'site_name': 'JamPad',
             'protocol': protocol,
             'domain': current_site.domain,
         }
@@ -53,7 +53,7 @@ def send_password_reset_email(request, user, to_email):
         plain_message = strip_tags(html_message)
         
         # Email subject
-        subject = 'Reset Your Harmonix Password'
+        subject = 'Reset Your JamPad Password'
         
         # Validate email configuration before sending
         if not settings.DEFAULT_FROM_EMAIL:

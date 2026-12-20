@@ -1,56 +1,107 @@
 {% load static %}
-<!-- Reusable Navigation Bar Component -->
-<nav class="bg-white shadow-sm border-b border-gray-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
-            <!-- Logo -->
-            <div class="flex items-center">
-                <div class="w-8 h-8 flex items-center justify-center mr-3">
-                    <img src="{% static 'images/harmonix_logo.png' %}" alt="Harmonix Logo" class="w-full h-full">
-                </div>
-                <h1 class="text-[#4F2FC0] text-xl font-bold">Harmonix</h1>
-            </div>
+<!-- JamPad Floating Smoked Liquid Glass Pill Dock -->
+<header class="fixed top-0 inset-x-0 z-40 pointer-events-none px-4 pt-4">
+    <nav aria-label="Primary navigation"
+         class="pointer-events-auto max-w-[960px] mx-auto smoked-glass rounded-full px-3 sm:px-4 h-14 flex items-center justify-between gap-2">
+        <!-- Brand Mark & Wordmark -->
+        <a href="{% if user.is_authenticated %}{% url 'listings:feed' %}{% else %}{% url 'landing' %}{% endif %}"
+           class="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full hover:opacity-90 transition-opacity flex-shrink-0">
+            <img src="{% static 'brand/jampad-mark-color.svg' %}"
+                 alt="JamPad"
+                 width="28"
+                 height="28"
+                 class="w-7 h-7 block flex-shrink-0">
+            <span class="text-[15px] font-semibold tracking-[-0.025em] text-[#F4F4F6]">JamPad</span>
+        </a>
 
-            <!-- Navigation Links -->
-            <div class="flex space-x-8 text-sm font-medium text-gray-700">
-                <a href="{% url 'listings:feed' %}" 
-                   class="{% if request.resolver_match.url_name == 'feed' %}text-[#4F2FC0] border-b-2 border-[#4F2FC0]{% else %}hover:text-[#4F2FC0]{% endif %} transition-colors pb-4 -mb-px">
-                    Listings
+        {% if user.is_authenticated %}
+            <!-- Desktop Segmented Pill Navigation -->
+            <div class="hidden sm:flex items-center gap-1 p-1 rounded-full bg-[#0F1115]/80 border border-white/[0.06]">
+                <a href="{% url 'listings:feed' %}"
+                   class="px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors whitespace-nowrap
+                          {% if request.resolver_match.app_name == 'listings' %}bg-[#22252E] text-[#F4F4F6] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]{% else %}text-[#A6AAB4] hover:text-[#F4F4F6]{% endif %}">
+                    {% if user.is_band_admin %}My Listings{% else %}Gigs{% endif %}
                 </a>
-                
-                {% if user.is_authenticated %}
-                    {% if user.is_musician %}
-                        <a href="{% url 'accounts:musician_profile' %}" 
-                           class="{% if 'profile' in request.path %}text-[#4F2FC0] border-b-2 border-[#4F2FC0]{% else %}hover:text-[#4F2FC0]{% endif %} transition-colors pb-4 -mb-px">
-                            Profile
-                        </a>
-                    {% elif user.is_band_admin %}
-                        <a href="{% url 'accounts:band_profile' %}" 
-                           class="{% if 'profile' in request.path %}text-[#4F2FC0] border-b-2 border-[#4F2FC0]{% else %}hover:text-[#4F2FC0]{% endif %} transition-colors pb-4 -mb-px">
-                            Profile
-                        </a>
-                    {% endif %}
-                    
-                    <a href="{% url 'applications:my_applications' %}" 
-                       class="{% if 'applications' in request.path %}text-[#4F2FC0] border-b-2 border-[#4F2FC0]{% else %}hover:text-[#4F2FC0]{% endif %} transition-colors pb-4 -mb-px">
-                        Applications
+                <a href="{% url 'applications:my_applications' %}"
+                   class="px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors whitespace-nowrap
+                          {% if request.resolver_match.app_name == 'applications' %}bg-[#22252E] text-[#F4F4F6] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]{% else %}text-[#A6AAB4] hover:text-[#F4F4F6]{% endif %}">
+                    Applications
+                </a>
+                {% if user.is_musician %}
+                    <a href="{% url 'accounts:musician_profile' %}"
+                       class="px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors whitespace-nowrap
+                              {% if 'profile' in request.path %}bg-[#22252E] text-[#F4F4F6] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]{% else %}text-[#A6AAB4] hover:text-[#F4F4F6]{% endif %}">
+                        Profile
                     </a>
-                    
-                    <a href="{% url 'accounts:logout' %}" 
-                       class="hover:text-[#4F2FC0] transition-colors pb-4 -mb-px">
-                        Logout
-                    </a>
-                {% else %}
-                    <a href="{% url 'accounts:login' %}" 
-                       class="hover:text-[#4F2FC0] transition-colors pb-4 -mb-px">
-                        Login
-                    </a>
-                    <a href="{% url 'accounts:register' %}" 
-                       class="hover:text-[#4F2FC0] transition-colors pb-4 -mb-px">
-                        Register
+                {% elif user.is_band_admin %}
+                    <a href="{% url 'accounts:band_profile' %}"
+                       class="px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors whitespace-nowrap
+                              {% if 'profile' in request.path %}bg-[#22252E] text-[#F4F4F6] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]{% else %}text-[#A6AAB4] hover:text-[#F4F4F6]{% endif %}">
+                        Profile
                     </a>
                 {% endif %}
             </div>
-        </div>
+
+            <!-- Right User Identity Pill + Sign Out -->
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+                <a href="{% if user.is_musician %}{% url 'accounts:musician_profile' %}{% else %}{% url 'accounts:band_profile' %}{% endif %}"
+                   class="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.16] transition-colors max-w-[160px]"
+                   title="@{{ user.username }}">
+                    <span class="w-6 h-6 rounded-full bg-[#22252E] border border-white/[0.10] text-[11px] font-semibold text-[#F4F4F6] flex items-center justify-center uppercase flex-shrink-0">
+                        {{ user.username|slice:":2" }}
+                    </span>
+                    <span class="text-xs font-medium text-[#A6AAB4] truncate hidden md:inline">@{{ user.username }}</span>
+                    <span class="w-1.5 h-1.5 rounded-full flex-shrink-0 {% if user.is_band_admin %}bg-[#F5A524]{% else %}bg-[#34D399]{% endif %}"
+                          aria-hidden="true"></span>
+                </a>
+
+                <a href="{% url 'accounts:logout' %}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[#A6AAB4] hover:text-[#F4F4F6] hover:bg-white/[0.06] transition-colors pressable"
+                   aria-label="Sign out">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span class="hidden sm:inline">Sign Out</span>
+                </a>
+            </div>
+        {% else %}
+            <!-- Guest Actions -->
+            <div class="flex items-center gap-2">
+                <a href="{% url 'accounts:login' %}"
+                   class="px-3.5 py-1.5 rounded-full text-[13px] font-medium text-[#A6AAB4] hover:text-[#F4F4F6] hover:bg-white/[0.06] transition-colors">
+                    Sign In
+                </a>
+                <a href="{% url 'accounts:register' %}"
+                   class="studio-btn-primary !py-1.5 !px-4 !text-[13px]">
+                    Get Started
+                </a>
+            </div>
+        {% endif %}
+    </nav>
+</header>
+
+{% if user.is_authenticated %}
+<!-- Mobile Bottom Smoked Glass Navigation Dock (< 640px) -->
+<nav aria-label="Mobile navigation"
+     class="sm:hidden fixed bottom-4 inset-x-4 z-40">
+    <div class="smoked-glass-strong rounded-full p-1.5 flex items-center justify-around gap-1 max-w-sm mx-auto">
+        <a href="{% url 'listings:feed' %}"
+           class="flex-1 text-center py-2 px-3 rounded-full text-xs font-medium transition-colors
+                  {% if request.resolver_match.app_name == 'listings' %}bg-[#22252E] text-[#F4F4F6] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]{% else %}text-[#A6AAB4]{% endif %}">
+            {% if user.is_band_admin %}Listings{% else %}Gigs{% endif %}
+        </a>
+        <a href="{% url 'applications:my_applications' %}"
+           class="flex-1 text-center py-2 px-3 rounded-full text-xs font-medium transition-colors
+                  {% if request.resolver_match.app_name == 'applications' %}bg-[#22252E] text-[#F4F4F6] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]{% else %}text-[#A6AAB4]{% endif %}">
+            Applications
+        </a>
+        <a href="{% if user.is_musician %}{% url 'accounts:musician_profile' %}{% else %}{% url 'accounts:band_profile' %}{% endif %}"
+           class="flex-1 text-center py-2 px-3 rounded-full text-xs font-medium transition-colors
+                  {% if 'profile' in request.path %}bg-[#22252E] text-[#F4F4F6] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]{% else %}text-[#A6AAB4]{% endif %}">
+            Profile
+        </a>
     </div>
 </nav>
+{% endif %}

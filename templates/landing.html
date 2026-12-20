@@ -1,59 +1,169 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block navbar %}{% endblock %}
+{% block title %}JamPad — Find your players. Lock in the set.{% endblock %}
+
+{% block navbar %}
+<!-- Floating Guest Smoked Glass Dock -->
+<header class="fixed top-0 inset-x-0 z-40 pointer-events-none px-4 pt-4">
+    <nav aria-label="Landing navigation"
+         class="pointer-events-auto max-w-[960px] mx-auto smoked-glass rounded-full px-3 sm:px-4 h-14 flex items-center justify-between gap-3">
+        <a href="{% url 'landing' %}"
+           class="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full hover:opacity-90 transition-opacity">
+            <img src="{% static 'brand/jampad-mark-color.svg' %}"
+                 alt="JamPad"
+                 width="28"
+                 height="28"
+                 class="w-7 h-7 block">
+            <span class="text-[15px] font-semibold tracking-[-0.025em] text-[#F4F4F6]">JamPad</span>
+        </a>
+
+        <div class="flex items-center gap-2">
+            {% if user.is_authenticated %}
+                <a href="{% url 'listings:feed' %}" class="studio-btn-primary !py-1.5 !px-4 !text-[13px]">
+                    Open JamPad
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}"
+                   class="px-3.5 py-1.5 rounded-full text-[13px] font-medium text-[#A6AAB4] hover:text-[#F4F4F6] hover:bg-white/[0.06] transition-colors">
+                    Sign In
+                </a>
+                <a href="{% url 'accounts:register' %}"
+                   class="studio-btn-primary !py-1.5 !px-4 !text-[13px]">
+                    Get Started
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+{% endblock %}
+
+{% block main_spacing %}pt-28 sm:pt-32 pb-16{% endblock %}
 
 {% block content %}
+<div class="max-w-[960px] mx-auto px-4 sm:px-6">
+    <!-- Editorial Dark-Studio Hero -->
+    <section class="max-w-[680px] pt-4 sm:pt-8 pb-14 sm:pb-16">
+        <div class="mb-7">
+            <img src="{% static 'brand/jampad-mark-color.svg' %}"
+                 alt="JamPad emblem"
+                 width="48"
+                 height="48"
+                 class="w-12 h-12 emblem-glow">
+        </div>
 
-<div class="min-h-screen relative">
-    <!-- Background image with overlay -->
-    <div class="absolute inset-0 z-0">
-        <img src="{% static 'images/harmonix_background.jpg' %}" alt="Concert" class="w-full h-full object-cover mix-blend-overlay">
-    </div> 
+        <h1 class="text-[2.25rem] sm:text-[3.125rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[#F4F4F6] mb-5">
+            Find your players.<br>Lock in the set.
+        </h1>
 
-    <!-- Content -->
-    <div class="relative z-10 min-h-screen flex flex-col">
-        <!-- Navbar -->
-        <nav class="md:px-16 lg:px-24 py-6">
-            <div class="flex items-center">
-                <div class="w-10 h-10 flex items-center justify-center mr-3">
-                    <img src="{% static 'images/harmonix_logo.png' %}" alt="Harmonix Logo">
-                </div>
-                <h1 class="text-purple-900 text-2xl font-bold">Harmonix</h1>
-            </div>
-        </nav>
+        <p class="text-[1.0625rem] sm:text-[1.125rem] leading-[1.6] text-[#A6AAB4] max-w-[54ch] mb-8">
+            Open chairs, rehearsal calls, and audition responses in one quiet room. Musicians browse by instrument and genre; bandleaders review applicants without the noise.
+        </p>
 
-        <!-- Hero Section -->
-        <div class="flex-1 flex items-center px-8 md:px-16 lg:px-24">
-            <div class="max-w-3xl">
-                <h2 class="text-white text-6xl md:text-7xl font-bold mb-6 leading-tight">
-                    HARMONIX
+        <div class="flex flex-wrap items-center gap-3">
+            {% if user.is_authenticated %}
+                <a href="{% url 'listings:feed' %}" class="studio-btn-primary !px-6 !py-3 !text-[15px]">
+                    Open JamPad
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+            {% else %}
+                <a href="{% url 'accounts:register' %}" class="studio-btn-primary !px-6 !py-3 !text-[15px]">
+                    Join as Musician or Band
+                </a>
+                <a href="{% url 'accounts:login' %}" class="studio-btn-secondary !px-6 !py-3 !text-[15px]">
+                    Sign In
+                </a>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Live Open Gigs Stage Strip -->
+    <section aria-labelledby="open-gigs-heading" class="pt-10 border-t border-white/[0.08]">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div>
+                <h2 id="open-gigs-heading" class="text-xl font-semibold text-[#F4F4F6]">
+                    Open chairs right now
                 </h2>
-                <p class="text-white text-xl md:text-2xl mb-4 font-light italic">
-                    Where musicians meet, bands form, and gigs begin.
+                <p class="text-sm text-[#7A7F8C] mt-1 tabular-nums">
+                    {% if open_gigs_count %}
+                        {{ open_gigs_count }} active gig{{ open_gigs_count|pluralize }} from {{ active_bands_count }} band{{ active_bands_count|pluralize }}
+                    {% else %}
+                        Live listings appear here as bands post open roles
+                    {% endif %}
                 </p>
-                <p class="text-white text-lg md:text-xl mb-8">
-                    Plug in. Play out. Register now!
-                </p>
-
-                <!-- CTA Buttons -->
-                <div class="flex gap-4 text-center">
-                    <a href="{% url 'accounts:register' %}" 
-                       class="w-40 px-8 py-3 bg-white text-purple-700 rounded-full font-semibold hover:bg-gray-100 transition">
-                        Register
-                    </a>
-                    <a href="{% url 'accounts:login' %}" 
-                       class="w-40 px-8 py-3 bg-transparent border-2 border-white text-white rounded-full font-semibold hover:bg-white/10 transition">
-                        Login
-                    </a>
-                </div>
             </div>
+            <a href="{% if user.is_authenticated %}{% url 'listings:feed' %}{% else %}{% url 'accounts:login' %}{% endif %}"
+               class="text-sm font-medium text-[#A6AAB4] hover:text-[#F5A524] transition-colors inline-flex items-center gap-1.5">
+                {% if user.is_authenticated %}Browse all gigs{% else %}Sign in to apply{% endif %}
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                </svg>
+            </a>
         </div>
 
-        <!-- Footer -->
-        <div class="px-8 py-6 text-center">
-            <p class="text-white text-sm">© 2025 Harmonix</p>
+        {% if preview_listings %}
+            <div class="space-y-3">
+                {% for listing in preview_listings %}
+                <a href="{% if user.is_authenticated %}{% url 'listings:detail' pk=listing.pk %}{% else %}{% url 'accounts:login' %}?next={% url 'listings:detail' pk=listing.pk %}{% endif %}"
+                   class="group block studio-card-feed studio-card-interactive p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1.5">
+                                <h3 class="text-base font-semibold text-[#F4F4F6] group-hover:text-[#F5A524] transition-colors">
+                                    {{ listing.title }}
+                                </h3>
+                                <span class="text-sm text-[#A6AAB4]">{{ listing.band_name }}</span>
+                            </div>
+
+                            <p class="text-sm text-[#A6AAB4] line-clamp-2 leading-relaxed mb-3.5 max-w-[68ch]">
+                                {{ listing.description|truncatewords:24 }}
+                            </p>
+
+                            <div class="flex flex-wrap items-center gap-2">
+                                {% for instrument in listing.instruments_list %}
+                                    <span class="studio-chip studio-chip-accent">{{ instrument }}</span>
+                                {% endfor %}
+                                {% for genre in listing.genres_list %}
+                                    <span class="studio-chip">{{ genre }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/[0.06]">
+                            <span class="text-xs text-[#7A7F8C] tabular-nums">{{ listing.posted_date_display }}</span>
+                            <span class="text-xs font-medium text-[#A6AAB4] group-hover:text-[#F4F4F6] transition-colors inline-flex items-center gap-1">
+                                View gig
+                                <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="studio-card p-10 text-center">
+                <img src="{% static 'brand/jampad-mark-mono.svg' %}" alt="" width="36" height="36" class="w-9 h-9 mx-auto mb-3 text-[#7A7F8C] opacity-60">
+                <p class="text-base font-medium text-[#F4F4F6] mb-1">Stage is quiet right now</p>
+                <p class="text-sm text-[#7A7F8C] mb-5">Create a band account to post the first open role, or sign up as a musician to get ready.</p>
+                <a href="{% url 'accounts:register' %}" class="studio-btn-primary">Create an account</a>
+            </div>
+        {% endif %}
+    </section>
+
+    <!-- Quiet Footer -->
+    <footer class="mt-20 pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7A7F8C]">
+        <div class="flex items-center gap-2.5">
+            <img src="{% static 'brand/jampad-mark-mono.svg' %}" alt="" width="18" height="18" class="w-4 h-4 opacity-70">
+            <span>© {% now "Y" %} JamPad</span>
         </div>
-    </div>
+        <p>Built for musicians finding their next chair and bands locking in their lineup.</p>
+    </footer>
 </div>
 {% endblock %}
